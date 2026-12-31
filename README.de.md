@@ -1,0 +1,131 @@
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="Sound Downloader App-Symbol">
+</p>
+
+<h1 align="center">Sound Downloader</h1>
+
+<p align="center">
+  <b>Lädt alle Klänge von Freesound und BigSoundBank aus einer vorbereiteten Liste</b><br>
+  HTML-Listen · Zwei Konten · Download im Hintergrund · ZIP und Quellen
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
+  <a href="../../releases/latest"><img alt="Version 1.0" src="https://img.shields.io/badge/Version-1.0-success"></a>
+  <img alt="Internet: Freesound and BigSoundBank only" src="https://img.shields.io/badge/Internet-Freesound%20%26%20BigSoundBank%20only-lightgrey">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <b>Deutsch</b> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.zh.md">中文</a> ·
+  <a href="README.hi.md">हिन्दी</a>
+</p>
+
+---
+
+Sound Downloader liest eine HTML-Seite mit Links zu Klängen auf [Freesound](https://freesound.org) und
+[BigSoundBank](https://bigsoundbank.com), lädt alle Klänge mit deinen eigenen Konten herunter und sortiert die
+Dateien in Ordner. Das hilft, wenn ein Film, ein Spiel oder ein Podcast mehrere Dutzend Klänge aus einer
+vorbereiteten Liste braucht.
+
+**Download:** Die APK liegt auf der [Release-Seite](../../releases/latest). Benötigt Android 10 oder neuer.
+
+<p align="center">
+  <img src="docs/screenshots/de/list.png" width="24%" alt="Geladene Liste mit Rubriken">
+  <img src="docs/screenshots/de/progress.png" width="24%" alt="Laufender Download">
+  <img src="docs/screenshots/de/settings.png" width="24%" alt="Einstellungen mit Konten und Ordnern">
+  <img src="docs/screenshots/de/progress-dark.png" width="24%" alt="Download im dunklen Design">
+</p>
+
+## Funktionen
+
+- **Liest Listen.** Überschriften werden zu Rubriken. Beschreibung, Urheber, Größe und Lizenz stehen neben
+  jedem Klang. Text- und Markdown-Dateien mit Links gehen auch.
+- **Meldet sich bei beiden Websites an.** Unter *Einstellungen > Konten* meldest du dich auf der Seite der
+  Website selbst an. Die App liest und speichert dein Passwort nicht.
+- **Zeigt den Fortschritt:** Prozent, vergangene Zeit, geschätzte Restzeit, aktueller Klang.
+- **Arbeitet im Hintergrund** mit einer Benachrichtigung. Ein unterbrochener Download wird fortgesetzt, und
+  der nächste Start macht mit dem weiter, was noch fehlt.
+- **Hält die Quellen fest.** `Credits.txt` nennt Urheber, Lizenz und Quelle jedes Klangs, wie es CC BY verlangt.
+- **Packt auf Wunsch eine ZIP-Datei** mit allem und öffnet den Teilen-Dialog.
+- **11 Sprachen:** Englisch, Deutsch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch,
+  Portugiesisch, Russisch, Urdu. Beim ersten Start fragt die App nach der Sprache.
+- **Debug-Protokoll** als .txt-Datei: 24 Stunden nach dem ersten Start aktiv, danach in der ersten Minute nach
+  jedem Start. Der Zeitraum lässt sich bis „dauerhaft“ ändern, und das Protokoll lässt sich sofort einschalten.
+- Schaltflächen zum **Zurücksetzen** aller Eingaben und zum **Beenden** der App.
+
+## So sieht eine Liste aus
+
+```html
+<h1>Klänge für einen Kurzfilm</h1>
+<h3>Regen</h3>
+<ul>
+  <li><a href="https://freesound.org/people/USER/sounds/12345/">Rain on leaves</a>
+      <small>gleichmäßiger Regen · USER · 8,6 MB · CC0</small></li>
+  <li><a href="https://bigsoundbank.com/s0123.html">Thunder</a></li>
+</ul>
+```
+
+Nötig sind nur die Links. `<h1>` gibt der Liste den Namen, die nächste Überschrift über einem Link ist seine
+Rubrik, und der Text in `<small>` ist freiwillig: Beschreibung, Urheber, Größe, Lizenz.
+
+Öffne die Liste über die Schaltfläche in der App oder teile die Datei aus einer anderen App mit Sound Downloader.
+
+## So geht die App mit den beiden Websites um
+
+- **Freesound:** Die App öffnet eine Klangseite nach der anderen und nutzt deren Download-Knopf, mit
+  mindestens zwei Sekunden Pause zwischen zwei Klängen.
+- **BigSoundBank** bittet Skripte, die Audiodateien nicht einzeln abzurufen
+  ([ai.txt](https://bigsoundbank.com/ai.txt)), und bietet für viele Klänge „Download favorites“ an. Genau das
+  macht die App in deinem Konto: Sie markiert die Klänge mit dem Herz, fordert dafür eine ZIP-Datei an,
+  entpackt sie und entfernt die Herzen, die sie gesetzt hat. Deine eigenen Favoriten bleiben. Die Website wird
+  von einer einzelnen Person betrieben und lebt von [Spenden](https://bigsoundbank.com/donation.html).
+
+Google erlaubt „Continue with Google“ in Apps nicht. Nutze bei BigSoundBank E-Mail-Adresse und Passwort.
+
+Falls der ZIP-Schritt einmal scheitert, lade die Favoriten im Browser herunter und wähle im Menü
+*BigSoundBank-ZIP einlesen*. Die App sortiert die Dateien dann genauso ein.
+
+## Wo die Dateien landen
+
+`Download/Sound Downloader/<Liste>/<Rubrik>/` oder ein Ordner deiner Wahl.
+
+## Gut zu wissen
+
+- Beide Websites können ihre Seiten jederzeit ändern. Geht ein Klang nicht mehr, steht der Grund daneben;
+  Einzelheiten stehen im Debug-Protokoll.
+- Version 1.0 wurde in Simulationen und im Emulator mit nachgebauten Seiten beider Websites getestet. Die
+  Schritte hinter der Anmeldung konnten nicht mit echten Konten getestet werden.
+- Android begrenzt diese Art von Hintergrundarbeit auf sechs Stunden am Tag. Starte danach erneut.
+- Keine Verbindung zu Freesound oder BigSoundBank. Für jeden Klang gilt seine Lizenz.
+
+## Datenschutz
+
+Kein Server, keine Analyse, keine Werbung. Die App spricht nur mit den beiden Websites. Die Sitzungs-Cookies
+bleiben im privaten Speicher der App, und das Android-Backup ist für sie abgeschaltet. Das Debug-Protokoll
+enthält keine Passwörter, Cookies oder Anmeldetoken, aber Namen und Adressen der Klänge.
+
+## Bauen
+
+Benötigt werden JDK 17 oder neuer und das Android SDK mit Plattform 37.2.
+
+```
+./gradlew assembleGithubDebug
+./gradlew testGithubDebugUnitTest
+./gradlew connectedGithubDebugAndroidTest
+```
+
+Der letzte Befehl braucht ein angeschlossenes Gerät oder einen Emulator. Er nutzt einen Testserver auf dem
+Gerät und speichert kleine Testdateien in `Download/Sound Downloader`.
+
+Für eine signierte Version einen Keystore und `signing.properties` in einen Ordner `signing` legen (Schlüssel
+`github.storeFile`, `github.storePassword`, `github.keyAlias`, `github.keyPassword`) und
+`./gradlew assembleGithubRelease` ausführen. Der Ordner ist von Git ausgeschlossen.
+
+## Lizenz
+
+[Apache-Lizenz 2.0](LICENSE). Nutzt AndroidX, Kotlin und OkHttp (Apache-Lizenz 2.0) sowie jsoup (MIT-Lizenz).

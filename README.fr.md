@@ -1,0 +1,134 @@
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="Sound Downloader icône de l’appli">
+</p>
+
+<h1 align="center">Sound Downloader</h1>
+
+<p align="center">
+  <b>Télécharge tous les sons Freesound et BigSoundBank d’une liste préparée</b><br>
+  Listes HTML · Deux comptes · Téléchargement en arrière-plan · ZIP et sources
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
+  <a href="../../releases/latest"><img alt="Version 1.0" src="https://img.shields.io/badge/Version-1.0-success"></a>
+  <img alt="Internet: Freesound and BigSoundBank only" src="https://img.shields.io/badge/Internet-Freesound%20%26%20BigSoundBank%20only-lightgrey">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <b>Français</b> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.zh.md">中文</a> ·
+  <a href="README.hi.md">हिन्दी</a>
+</p>
+
+---
+
+Sound Downloader lit une page HTML contenant des liens vers des sons de [Freesound](https://freesound.org) et de
+[BigSoundBank](https://bigsoundbank.com), les télécharge tous avec vos propres comptes et range les fichiers
+dans des dossiers. Pratique quand un film, un jeu ou un podcast a besoin de plusieurs dizaines de sons d’une
+liste préparée.
+
+**Téléchargement :** l’APK se trouve sur la [page des versions](../../releases/latest). Nécessite Android 10 ou plus récent.
+
+<p align="center">
+  <img src="docs/screenshots/fr/list.png" width="24%" alt="Une liste chargée avec ses catégories">
+  <img src="docs/screenshots/fr/progress.png" width="24%" alt="Téléchargement en cours">
+  <img src="docs/screenshots/fr/settings.png" width="24%" alt="Paramètres avec comptes et dossiers">
+  <img src="docs/screenshots/fr/progress-dark.png" width="24%" alt="Téléchargement en mode sombre">
+</p>
+
+## Fonctions
+
+- **Lit les listes.** Les titres deviennent des catégories. Description, auteur, taille et licence s’affichent
+  à côté de chaque son. Les fichiers texte et Markdown contenant des liens conviennent aussi.
+- **Se connecte aux deux sites.** Dans *Paramètres > Comptes*, vous vous connectez sur la page du site
+  lui-même. L’appli ne lit pas votre mot de passe et ne l’enregistre pas.
+- **Affiche la progression :** pourcentage, temps écoulé, temps restant estimé, son en cours.
+- **Travaille en arrière-plan** avec une notification. Un téléchargement interrompu reprend, et le démarrage
+  suivant continue avec ce qui manque.
+- **Conserve les sources.** `Credits.txt` indique l’auteur, la licence et la source de chaque son, comme
+  l’exige CC BY.
+- **Crée un ZIP** de l’ensemble sur demande et ouvre le partage.
+- **11 langues :** anglais, allemand, chinois, hindi, espagnol, français, arabe, bengali, portugais, russe,
+  ourdou. L’appli demande la langue au premier démarrage.
+- **Journal de débogage** en fichier .txt : actif 24 heures après le premier démarrage, puis pendant la
+  première minute après chaque démarrage. La durée est réglable jusqu’à « en permanence », et le journal peut
+  être activé aussitôt.
+- Boutons pour **réinitialiser** les saisies et pour **quitter** l’appli.
+
+## À quoi ressemble une liste
+
+```html
+<h1>Sons pour un court métrage</h1>
+<h3>Pluie</h3>
+<ul>
+  <li><a href="https://freesound.org/people/USER/sounds/12345/">Rain on leaves</a>
+      <small>pluie régulière · USER · 8,6 MB · CC0</small></li>
+  <li><a href="https://bigsoundbank.com/s0123.html">Thunder</a></li>
+</ul>
+```
+
+Seuls les liens sont nécessaires. `<h1>` donne son nom à la liste, le titre le plus proche au-dessus d’un lien
+est sa catégorie, et le texte de `<small>` est facultatif : description, auteur, taille, licence.
+
+Ouvrez la liste avec le bouton de l’appli, ou partagez le fichier vers Sound Downloader depuis une autre appli.
+
+## Comment l’appli traite les deux sites
+
+- **Freesound :** l’appli ouvre les pages des sons l’une après l’autre et utilise leur bouton de
+  téléchargement, avec au moins deux secondes de pause entre deux sons.
+- **BigSoundBank** demande aux scripts de ne pas récupérer ses fichiers audio un par un
+  ([ai.txt](https://bigsoundbank.com/ai.txt)) et propose « Download favorites » pour les grandes quantités.
+  C’est exactement ce que fait l’appli dans votre compte : elle marque les sons d’un cœur, demande un ZIP, le
+  décompresse et retire les cœurs qu’elle a ajoutés. Vos propres favoris restent. Le site est tenu par une
+  seule personne et vit de [dons](https://bigsoundbank.com/donation.html).
+
+Google n’autorise pas « Continue with Google » dans les applis. Pour BigSoundBank, utilisez l’adresse e-mail et
+le mot de passe.
+
+Si l’étape du ZIP échoue, téléchargez les favoris dans votre navigateur et choisissez *Lire un ZIP
+BigSoundBank* dans le menu. L’appli range alors les fichiers de la même façon.
+
+## Où vont les fichiers
+
+`Download/Sound Downloader/<liste>/<catégorie>/`, ou un dossier de votre choix.
+
+## Bon à savoir
+
+- Les deux sites peuvent modifier leurs pages à tout moment. Si un son ne fonctionne plus, la raison s’affiche ;
+  les détails sont dans le journal de débogage.
+- La version 1.0 a été testée en simulation et sur un émulateur, avec des copies reconstruites des pages des deux
+  sites. Les étapes après la connexion n’ont pas pu être testées avec de vrais comptes.
+- Android limite ce type de travail en arrière-plan à six heures par jour. Relancez ensuite.
+- Sans lien avec Freesound ni BigSoundBank. La licence de chaque son s’applique.
+
+## Confidentialité
+
+Pas de serveur, pas de statistiques, pas de publicité. L’appli ne communique qu’avec les deux sites. Les
+cookies de session restent dans l’espace privé de l’appli, et la sauvegarde Android est désactivée pour elle.
+Le journal ne contient ni mots de passe, ni cookies, ni jetons, mais les noms et adresses des sons.
+
+## Compilation
+
+Il faut JDK 17 ou plus récent et le SDK Android avec la plateforme 37.2.
+
+```
+./gradlew assembleGithubDebug
+./gradlew testGithubDebugUnitTest
+./gradlew connectedGithubDebugAndroidTest
+```
+
+La dernière commande nécessite un appareil connecté ou un émulateur. Elle utilise un serveur de test sur
+l’appareil et enregistre de petits fichiers de test dans `Download/Sound Downloader`.
+
+Pour une version signée, placez un keystore et `signing.properties` dans un dossier `signing` (clés
+`github.storeFile`, `github.storePassword`, `github.keyAlias`, `github.keyPassword`), puis lancez
+`./gradlew assembleGithubRelease`. Le dossier est exclu de Git.
+
+## Licence
+
+[Licence Apache 2.0](LICENSE). Utilise AndroidX, Kotlin et OkHttp (licence Apache 2.0) ainsi que jsoup (licence MIT).
