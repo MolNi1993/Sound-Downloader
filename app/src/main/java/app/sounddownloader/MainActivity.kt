@@ -46,6 +46,7 @@ sealed interface Screen {
     data object Logs : Screen
     data class LogFile(val name: String) : Screen
     data class Login(val site: Site, val from: Screen) : Screen
+    data object Bank : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -205,6 +206,10 @@ class MainActivity : ComponentActivity() {
                 val text by produceState("", current) { value = withContext(Dispatchers.IO) { runCatching { file.readText() }.getOrDefault("") } }
                 LogFileScreen(file, text, logActions)
             }
+            Screen.Bank -> {
+                val page = graph.bankPage
+                if (page == null) screen = Screen.Home else BankScreen(page, onStarted = ::takeBankFile, onClose = ::closeBank)
+            }
             is Screen.Login -> LoginScreen(current.site, graph.homes.getValue(current.site), graph.userAgent, onPage = { checkLogin(current) }, onClose = { closeLogin(current) })
         }
         dialog?.let { Question(it) }
@@ -317,6 +322,7 @@ class MainActivity : ComponentActivity() {
 
         override fun zip() = DownloadService.zip(this@MainActivity)
         override fun importZip() = pick { pickZip.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }
+        override fun openBank() = this@MainActivity.openBank()
         override fun select(keys: Set<String>, selected: Boolean) =
             graph.store.updateAll { if (it.key in keys) it.copy(selected = selected) else it }
     }
@@ -411,6 +417,44 @@ class MainActivity : ComponentActivity() {
     private fun openLogin(site: Site) {
         graph.log.i(R.string.log_login_open, site.label)
         screen = Screen.Login(site, screen)
+    }
+
+    private fun openBank() {
+        val items = graph.store.items.filter { it.waitsForPage }
+        try {
+            graph.bankPage?.close()
+            graph.bankPage = BankPage(
+                this, graph.homes.getValue(Site.BIGSOUNDBANK), graph.userAgent, items.map { it.heart }, graph.settings.value.bankFormat,
+                openOutside = { uri -> pick { startActivity(Intent(Intent.ACTION_VIEW, uri)) } },
+            )
+            graph.log.i(R.string.log_bank_open, items.size)
+            screen = Screen.Bank
+        } catch (e: RuntimeException) {
+            graph.log.error(R.string.log_error, e)
+            lifecycleScope.launch { snackbar.showSnackbar(getString(R.string.problem_browser)) }
+        }
+    }
+
+    /** The user has started the download on the page; from here the service takes over. */
+    private fun takeBankFile() {
+        graph.bankPage?.detach()
+        screen = Screen.Home
+        DownloadService.bank(this)
+    }
+
+    private fun closeBank() {
+        graph.bankPage?.close()
+        graph.bankPage = null
+        screen = Screen.Home
+    }
+
+    override fun onDestroy() {
+        // A page nobody looks at any more is closed; one that hands over a file has already been detached.
+        if (screen == Screen.Bank) {
+            graph.bankPage?.close()
+            graph.bankPage = null
+        }
+        super.onDestroy()
     }
 
     private fun checkLogin(login: Screen.Login) {

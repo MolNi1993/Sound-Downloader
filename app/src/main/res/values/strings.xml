@@ -20,7 +20,7 @@
     <string name="welcome_title">Open a list, get every sound</string>
     <string name="welcome_text">Choose an HTML file with links to Freesound and BigSoundBank. The app downloads the sounds and sorts them into folders by category.</string>
     <string name="accounts">Accounts</string>
-    <string name="accounts_note">You enter your password on the website itself. The app does not read or store it and only uses the session that follows.</string>
+    <string name="accounts_note">You enter your password on the website itself. The app reads neither the password nor the session; the downloads run in the built-in browser, too.</string>
     <string name="account_unknown">Not checked yet</string>
     <string name="account_checking">Checking …</string>
     <string name="account_signed_out">Not signed in</string>
@@ -90,7 +90,7 @@
     <string name="bank_format">File format for BigSoundBank</string>
     <string name="remove_hearts">Tidy up favorites</string>
     <string name="remove_hearts_text">After the download the app removes the hearts it has set. Your own favorites stay.</string>
-    <string name="bank_note">BigSoundBank asks apps not to fetch its sounds one by one. The app therefore marks them with a heart in your account and uses the site’s own “Download favorites”, which delivers one ZIP file.</string>
+    <string name="bank_note">BigSoundBank asks apps not to fetch its sounds one by one and wants a person to start the download. The app therefore marks the sounds with a heart in your account and opens the page; you tap “Download favorites” there, and the app takes the ZIP file.</string>
     <string name="language">Language</string>
     <string name="language_open">Tap to change</string>
     <string name="language_close">Tap to close the list</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">Continue</string>
     <string name="about">About</string>
     <string name="about_version">%1$s, version %2$s</string>
-    <string name="about_text">Not connected to Freesound or BigSoundBank. The license of each sound applies; author, license and source are listed in Credits.txt in the download folder. Uses AndroidX and OkHttp (Apache License 2.0) and jsoup (MIT License).</string>
+    <string name="about_text">Not connected to Freesound or BigSoundBank. The license of each sound applies; author, license and source are listed in Credits.txt in the download folder. Uses AndroidX (Apache License 2.0) and jsoup (MIT License).</string>
     <string name="credits_title">Sources for “%1$s”</string>
     <string name="credits_license">License:</string>
     <string name="notification_title">%1$s – %2$d of %3$d</string>
@@ -140,8 +140,7 @@
     <string name="log_retry">%1$s (%2$s). Next attempt in %3$d s, attempt %4$d</string>
     <string name="log_site_down">%1$s is skipped for the rest of this run: %2$s</string>
     <string name="log_space">Not enough free space: %1$d MB needed, %2$d MB free</string>
-    <string name="log_bank_start">BigSoundBank, package %1$d of %2$d with %3$d sounds</string>
-    <string name="log_bank_form">“Download favorites” requested, format %1$s, %2$d sounds</string>
+    <string name="log_bank_start">BigSoundBank: setting hearts, sounds: %1$d</string>
     <string name="log_heart_added">Added to favorites: %1$s</string>
     <string name="log_heart_stays">Heart of sound %1$s could not be removed: %2$s</string>
     <string name="log_hearts_removed">Favorites tidied up, hearts set by the app: %1$d</string>
@@ -151,4 +150,14 @@
     <string name="log_zip_missing">No longer found, left out: %1$s</string>
     <string name="log_time_limit">Android’s limit of six hours for background work has been reached</string>
     <string name="log_error">An error occurred</string>
+    <string name="problem_browser">The built-in browser does not respond. Update “Android System WebView” in the Play Store.</string>
+    <string name="open_bank">Open BigSoundBank (%1$d)</string>
+    <string name="bank_step_title">One step left for BigSoundBank</string>
+    <string name="bank_step_text">The sounds are marked with a heart. The website wants you to start the download yourself: open the page and tap “Download”. The app takes the file and sorts it.</string>
+    <string name="bank_step_short">Open the app: one step is left for BigSoundBank.</string>
+    <string name="bank_hint">Under “Download favorites”, tap “Download”. If the next page also shows a download button, tap that one, too. The app then takes the file by itself.</string>
+    <string name="phase_tidy">Tidying up favorites</string>
+    <string name="log_bank_ready">BigSoundBank: marked and waiting for the page: %1$d</string>
+    <string name="log_bank_open">BigSoundBank: account page opened, sounds: %1$d</string>
+    <string name="log_bank_caught">BigSoundBank: download started on the page, sounds: %1$d</string>
 </resources>

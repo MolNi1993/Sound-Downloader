@@ -20,7 +20,7 @@
     <string name="welcome_title">सूची खोलें, सभी ध्वनियाँ पाएँ</string>
     <string name="welcome_text">Freesound और BigSoundBank के लिंक वाली HTML फ़ाइल चुनें। ऐप ध्वनियाँ डाउनलोड करके उन्हें श्रेणी के अनुसार फ़ोल्डरों में रखता है।</string>
     <string name="accounts">खाते</string>
-    <string name="accounts_note">पासवर्ड आप वेबसाइट पर ही डालते हैं। ऐप उसे न पढ़ता है, न सहेजता है; वह केवल उसके बाद का सत्र इस्तेमाल करता है।</string>
+    <string name="accounts_note">पासवर्ड आप वेबसाइट पर ही डालते हैं। ऐप न पासवर्ड पढ़ता है, न सत्र; डाउनलोड भी ऐप के ब्राउज़र में ही चलते हैं।</string>
     <string name="account_unknown">अभी जाँचा नहीं गया</string>
     <string name="account_checking">जाँच हो रही है …</string>
     <string name="account_signed_out">साइन इन नहीं है</string>
@@ -90,7 +90,7 @@
     <string name="bank_format">BigSoundBank के लिए फ़ाइल फ़ॉर्मैट</string>
     <string name="remove_hearts">पसंदीदा साफ़ करें</string>
     <string name="remove_hearts_text">डाउनलोड के बाद ऐप अपने लगाए दिल हटा देता है। आपके अपने पसंदीदा बने रहते हैं।</string>
-    <string name="bank_note">BigSoundBank का अनुरोध है कि ऐप ध्वनियाँ एक-एक करके न लें। इसलिए ऐप आपके खाते में उन पर दिल लगाता है और साइट के “Download favorites” से एक ZIP फ़ाइल लेता है।</string>
+    <string name="bank_note">BigSoundBank का अनुरोध है कि ऐप ध्वनियाँ एक-एक करके न लें और डाउनलोड कोई व्यक्ति शुरू करे। इसलिए ऐप आपके खाते में उन पर दिल लगाता है और पेज खोलता है; वहाँ आप “Download favorites” पर टैप करते हैं और ऐप ZIP फ़ाइल लेता है।</string>
     <string name="language">भाषा</string>
     <string name="language_open">बदलने के लिए टैप करें</string>
     <string name="language_close">सूची बंद करने के लिए टैप करें</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">जारी रखें</string>
     <string name="about">ऐप के बारे में</string>
     <string name="about_version">%1$s, संस्करण %2$s</string>
-    <string name="about_text">Freesound या BigSoundBank से कोई संबंध नहीं। हर ध्वनि पर उसका अपना लाइसेंस लागू होता है; लेखक, लाइसेंस और स्रोत डाउनलोड फ़ोल्डर की Credits.txt में हैं। AndroidX और OkHttp (Apache License 2.0) तथा jsoup (MIT License) का उपयोग।</string>
+    <string name="about_text">Freesound या BigSoundBank से कोई संबंध नहीं। हर ध्वनि पर उसका अपना लाइसेंस लागू होता है; लेखक, लाइसेंस और स्रोत डाउनलोड फ़ोल्डर की Credits.txt में हैं। AndroidX (Apache License 2.0) तथा jsoup (MIT License) का उपयोग।</string>
     <string name="credits_title">“%1$s” के स्रोत</string>
     <string name="credits_license">लाइसेंस:</string>
     <string name="notification_title">%1$s – %3$d में से %2$d</string>
@@ -140,8 +140,7 @@
     <string name="log_retry">%1$s (%2$s)। %3$d सेकंड में अगला प्रयास, प्रयास %4$d</string>
     <string name="log_site_down">इस दौर के बाकी हिस्से में %1$s छोड़ा गया: %2$s</string>
     <string name="log_space">जगह कम है: %1$d MB चाहिए, %2$d MB खाली</string>
-    <string name="log_bank_start">BigSoundBank, पैकेज %2$d में से %1$d, %3$d ध्वनियाँ</string>
-    <string name="log_bank_form">“Download favorites” का अनुरोध, फ़ॉर्मैट %1$s, %2$d ध्वनियाँ</string>
+    <string name="log_bank_start">BigSoundBank: दिल लगाए जा रहे हैं, ध्वनियाँ: %1$d</string>
     <string name="log_heart_added">पसंदीदा में जोड़ा: %1$s</string>
     <string name="log_heart_stays">ध्वनि %1$s का दिल नहीं हटा: %2$s</string>
     <string name="log_hearts_removed">पसंदीदा साफ़, ऐप के लगाए दिल: %1$d</string>
@@ -151,4 +150,14 @@
     <string name="log_zip_missing">अब नहीं मिली, छोड़ी गई: %1$s</string>
     <string name="log_time_limit">Android की छह घंटे की पृष्ठभूमि सीमा पूरी हुई</string>
     <string name="log_error">एक त्रुटि हुई</string>
+    <string name="problem_browser">ऐप का ब्राउज़र जवाब नहीं दे रहा। Play Store में “Android System WebView” अपडेट करें।</string>
+    <string name="open_bank">BigSoundBank खोलें (%1$d)</string>
+    <string name="bank_step_title">BigSoundBank के लिए एक चरण बाकी</string>
+    <string name="bank_step_text">ध्वनियों पर दिल लग चुका है। वेबसाइट चाहती है कि डाउनलोड आप खुद शुरू करें: पेज खोलें और “Download” पर टैप करें। ऐप फ़ाइल लेकर उसे जमा देगा।</string>
+    <string name="bank_step_short">ऐप खोलें: BigSoundBank के लिए एक चरण बाकी है।</string>
+    <string name="bank_hint">“Download favorites” के नीचे “Download” पर टैप करें। अगले पेज पर भी डाउनलोड बटन दिखे, तो उस पर भी टैप करें। इसके बाद ऐप फ़ाइल खुद ले लेगा।</string>
+    <string name="phase_tidy">पसंदीदा साफ़ हो रहे हैं</string>
+    <string name="log_bank_ready">BigSoundBank: चिह्नित, पेज की प्रतीक्षा: %1$d</string>
+    <string name="log_bank_open">BigSoundBank: खाता पेज खुला, ध्वनियाँ: %1$d</string>
+    <string name="log_bank_caught">BigSoundBank: पेज पर डाउनलोड शुरू, ध्वनियाँ: %1$d</string>
 </resources>

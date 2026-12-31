@@ -20,7 +20,7 @@
     <string name="welcome_title">Abra uma lista e obtenha todos os sons</string>
     <string name="welcome_text">Escolha um ficheiro HTML com ligações para o Freesound e o BigSoundBank. A app transfere os sons e organiza-os em pastas por categoria.</string>
     <string name="accounts">Contas</string>
-    <string name="accounts_note">A palavra-passe é introduzida no próprio site. A app não a lê nem a guarda; usa apenas a sessão iniciada.</string>
+    <string name="accounts_note">A palavra-passe é introduzida no próprio site. A app não lê a palavra-passe nem a sessão; as transferências também decorrem no navegador integrado.</string>
     <string name="account_unknown">Ainda não verificado</string>
     <string name="account_checking">A verificar…</string>
     <string name="account_signed_out">Sessão não iniciada</string>
@@ -90,7 +90,7 @@
     <string name="bank_format">Formato para o BigSoundBank</string>
     <string name="remove_hearts">Arrumar favoritos</string>
     <string name="remove_hearts_text">Depois da transferência, a app remove os corações que colocou. Os seus favoritos mantêm-se.</string>
-    <string name="bank_note">O BigSoundBank pede às apps que não obtenham os sons um a um. Por isso, a app marca-os com um coração na sua conta e usa “Download favorites” do site, que fornece um ZIP.</string>
+    <string name="bank_note">O BigSoundBank pede às apps que não obtenham os sons um a um e quer que seja uma pessoa a iniciar a transferência. Por isso, a app marca-os com um coração na sua conta e abre a página; aí toca em “Download favorites” e a app recebe o ZIP.</string>
     <string name="language">Idioma</string>
     <string name="language_open">Toque para alterar</string>
     <string name="language_close">Toque para fechar a lista</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">Continuar</string>
     <string name="about">Acerca de</string>
     <string name="about_version">%1$s, versão %2$s</string>
-    <string name="about_text">Sem ligação ao Freesound nem ao BigSoundBank. Cada som tem a sua licença; autor, licença e fonte constam em Credits.txt, na pasta de transferência. Usa AndroidX e OkHttp (licença Apache 2.0) e jsoup (licença MIT).</string>
+    <string name="about_text">Sem ligação ao Freesound nem ao BigSoundBank. Cada som tem a sua licença; autor, licença e fonte constam em Credits.txt, na pasta de transferência. Usa AndroidX (licença Apache 2.0) e jsoup (licença MIT).</string>
     <string name="credits_title">Fontes de “%1$s”</string>
     <string name="credits_license">Licença:</string>
     <string name="notification_title">%1$s – %2$d de %3$d</string>
@@ -140,8 +140,7 @@
     <string name="log_retry">%1$s (%2$s). Próxima tentativa em %3$d s, tentativa %4$d</string>
     <string name="log_site_down">%1$s é ignorado no resto do processo: %2$s</string>
     <string name="log_space">Espaço insuficiente: são precisos %1$d MB, há %2$d MB livres</string>
-    <string name="log_bank_start">BigSoundBank, pacote %1$d de %2$d com %3$d sons</string>
-    <string name="log_bank_form">“Download favorites” pedido, formato %1$s, %2$d sons</string>
+    <string name="log_bank_start">BigSoundBank: a colocar corações, sons: %1$d</string>
     <string name="log_heart_added">Adicionado aos favoritos: %1$s</string>
     <string name="log_heart_stays">Não foi possível remover o coração do som %1$s: %2$s</string>
     <string name="log_hearts_removed">Favoritos arrumados, corações colocados pela app: %1$d</string>
@@ -151,4 +150,14 @@
     <string name="log_zip_missing">Já não encontrado, omitido: %1$s</string>
     <string name="log_time_limit">Foi atingido o limite de seis horas do Android em segundo plano</string>
     <string name="log_error">Ocorreu um erro</string>
+    <string name="problem_browser">O navegador integrado não responde. Atualize “Android System WebView” na Play Store.</string>
+    <string name="open_bank">Abrir o BigSoundBank (%1$d)</string>
+    <string name="bank_step_title">Falta um passo para o BigSoundBank</string>
+    <string name="bank_step_text">Os sons estão marcados com um coração. O site quer que seja você a iniciar a transferência: abra a página e toque em “Download”. A app recebe o ficheiro e organiza-o.</string>
+    <string name="bank_step_short">Abra a app: falta um passo para o BigSoundBank.</string>
+    <string name="bank_hint">Em “Download favorites”, toque em “Download”. Se a página seguinte também mostrar um botão de transferência, toque nele. Depois, a app recebe o ficheiro sozinha.</string>
+    <string name="phase_tidy">A arrumar os favoritos</string>
+    <string name="log_bank_ready">BigSoundBank: marcados e à espera da página: %1$d</string>
+    <string name="log_bank_open">BigSoundBank: página da conta aberta, sons: %1$d</string>
+    <string name="log_bank_caught">BigSoundBank: transferência iniciada na página, sons: %1$d</string>
 </resources>

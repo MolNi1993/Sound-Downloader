@@ -25,6 +25,8 @@ enum class Problem {
     BUSY,
     NETWORK,
     SERVER,
+    /** The built-in browser (Android System WebView) does not work. */
+    BROWSER,
     /** The page does not look as expected. */
     LAYOUT,
     /** The ZIP file does not contain the sound. */
@@ -51,7 +53,14 @@ data class SoundItem(
     val savedUri: String = "",
     val savedName: String = "",
     val savedBytes: Long = 0,
+    /** BigSoundBank only: number of the sound if it is a favorite now, as the site writes it. */
+    val heart: String = "",
+    /** Whether the app has set that heart and may remove it again. */
+    val heartByApp: Boolean = false,
 ) {
+    /** Marked and waiting for the user to start the download on the site. */
+    val waitsForPage: Boolean get() = site == Site.BIGSOUNDBANK && heart.isNotEmpty() && selected && status != Status.DONE
+
     val key: String get() = "${site.name}:$id"
 
     fun toJson(): JSONObject = JSONObject()
@@ -60,6 +69,7 @@ data class SoundItem(
         .put("licenseUrl", licenseUrl)
         .put("size", sizeBytes).put("selected", selected).put("status", status.name).put("problem", problem.name)
         .put("savedUri", savedUri).put("savedName", savedName).put("savedBytes", savedBytes)
+        .put("heart", heart).put("heartByApp", heartByApp)
 
     companion object {
         fun fromJson(o: JSONObject) = SoundItem(
@@ -81,6 +91,8 @@ data class SoundItem(
             savedUri = o.optString("savedUri"),
             savedName = o.optString("savedName"),
             savedBytes = o.optLong("savedBytes"),
+            heart = o.optString("heart"),
+            heartByApp = o.optBoolean("heartByApp"),
         )
     }
 }

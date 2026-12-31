@@ -26,8 +26,8 @@ android {
         applicationId = "app.sounddownloader"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -107,7 +107,7 @@ android {
                 test.maxHeapSize = "2g"
                 test.systemProperty("robolectric.graphicsMode", "NATIVE")
                 test.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
-                listOf("roborazzi.test.record", "screenshotDir", "sampleList").forEach { key ->
+                listOf("roborazzi.test.record", "screenshotDir", "chromium").forEach { key ->
                     (project.findProperty(key) as String?)?.let { test.systemProperty(key, it) }
                 }
                 (project.findProperty("robolectricRepo") as String?)?.let {
@@ -134,14 +134,15 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.compose)
     implementation(libs.coroutines.android)
-    implementation(libs.okhttp)
     implementation(libs.jsoup)
     implementation(libs.documentfile)
+    implementation(libs.webkit)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
+    testImplementation(libs.okhttp)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.compose.ui.test)
     debugImplementation(libs.compose.ui.test.manifest)
@@ -150,5 +151,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.compose.ui.test)
+    androidTestImplementation(libs.okhttp)
     androidTestImplementation(libs.okhttp.mockwebserver)
 }

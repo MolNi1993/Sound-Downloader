@@ -2,6 +2,8 @@ package app.sounddownloader
 
 import android.webkit.CookieManager
 import android.webkit.WebStorage
+import androidx.webkit.WebStorageCompat
+import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,17 +39,20 @@ class Accounts(
         return result
     }
 
+    /** Deletes everything the built-in browser keeps for the site, without looking at it. Main thread only. */
     fun signOut(site: Site) {
-        val cookies = CookieManager.getInstance()
-        val home = homes.getValue(site)
-        val host = site.home.removePrefix("https://")
-        cookies.getCookie(home).orEmpty().split(';').map { it.substringBefore('=').trim() }.filter { it.isNotEmpty() }.forEach { name ->
-            cookies.setCookie(home, "$name=; Max-Age=0; Path=/")
-            cookies.setCookie(home, "$name=; Max-Age=0; Path=/; Secure; Domain=.$host")
+        val host = hostOf(homes.getValue(site))
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+            WebStorageCompat.deleteBrowsingDataForSite(WebStorage.getInstance(), host) { recheck(site) }
+        } else {
+            // Old browser components can only forget everything at once.
+            CookieManager.getInstance().removeAllCookies { Site.entries.forEach { recheck(it) } }
         }
-        cookies.flush()
-        WebStorage.getInstance().deleteOrigin(home)
         log.i(R.string.log_signed_out, site.label)
-        state.update { it + (site to Account.SignedOut) }
+    }
+
+    private fun recheck(site: Site) {
+        CookieManager.getInstance().flush()
+        scope.launch { check(site) }
     }
 }

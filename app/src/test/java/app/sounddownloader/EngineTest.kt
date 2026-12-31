@@ -46,10 +46,10 @@ class EngineTest {
         settings = Settings(context)
         store = ListStore(context).apply { clear() }
         log = DebugLog(context, settings)
-        val http = Http(MemoryCookies()) { "Test" }
-        freesound = Freesound(http, base)
-        bank = BigSoundBank(http, base)
-        engine = Engine(context, settings, store, log, http, freesound, bank, FolderStorage(folder.root), timeFactor = 0.001)
+        val web = PlainWeb()
+        freesound = Freesound(web, base)
+        bank = BigSoundBank(web, base)
+        engine = Engine(context, settings, store, log, listOf(web), freesound, bank, FolderStorage(folder.root), timeFactor = 0.001)
     }
 
     @After
@@ -69,16 +69,49 @@ class EngineTest {
     private fun file(path: String) = File(folder.root, path)
     private fun item(key: String) = store.items.first { it.key == key }
 
+    /** Stands for the page on which the user starts the download. */
+    private inner class PageFile(private val content: ByteArray, private val name: String = "favorites.zip") : BankFile {
+        var closed = false
+        override suspend fun receive(target: File, onProgress: (Long, Long?) -> Unit): Downloaded {
+            target.writeBytes(content)
+            onProgress(content.size.toLong(), content.size.toLong())
+            return Downloaded(name, content.size.toLong())
+        }
+
+        override fun stop() = Unit
+        override fun close() {
+            closed = true
+        }
+    }
+
+    private fun takeFile(file: PageFile): RunState {
+        val job = engine.startBankFile(scope, file)
+        val end = System.nanoTime() + 30_000_000_000
+        while (!job.isCompleted) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(2)
+            check(System.nanoTime() < end)
+        }
+        assertTrue(file.closed)
+        return engine.flow.value
+    }
+
     @Test
     fun downloadsFromBothSites() {
         store.add(listOf(fs("11"), fs("12", "Rain"), bsb("0042"), bsb("1300", "Bells")))
         val result = run()
         assertEquals(Outcome.FINISHED, result.outcome)
-        assertEquals(4, result.done)
+        assertEquals(2, result.done)
         assertEquals(0, result.failed)
-        assertEquals(100f, result.percent, 0.01f)
+        assertEquals("half of it is still to come", 50f, result.percent, 1f)
         assertArrayEquals(sites.audio("11"), file("My list/Bells/11__user11__sound.wav").readBytes())
         assertTrue(file("My list/Rain/12__user12__sound.wav").isFile)
+        assertEquals(listOf("42", "1300"), store.items.filter { it.waitsForPage }.map { it.heart })
+        assertEquals("the app never starts the download itself", 0, sites.requests.count { "download.php" in it || "telecharger" in it })
+
+        val second = takeFile(PageFile(sites.zip("42,1300,7")))
+        assertEquals(2, second.done)
+        assertEquals(100f, second.percent, 0.01f)
         assertArrayEquals(sites.audio("42"), file("My list/Wood/42-sound.wav").readBytes())
         assertTrue(file("My list/Bells/1300-sound.wav").isFile)
         val credits = file("My list/Credits.txt").readText()
@@ -87,37 +120,52 @@ class EngineTest {
     }
 
     @Test
-    fun bankUsesFavoritesOnlyAndLeavesTheAccountAsItWas() {
+    fun theAccountIsLeftAsItWas() {
         store.add(listOf(bsb("0042"), bsb("7"), bsb("1300")))
         run()
-        assertEquals("42,7,1300", sites.lastFiles)
-        assertEquals("wav", sites.lastFormat)
+        assertEquals(setOf("7", "42", "1300"), sites.hearts.toSet())
+        takeFile(PageFile(sites.zip("42,7,1300")))
         assertEquals("only the user's own favorite is left", setOf("7"), sites.hearts.toSet())
         assertFalse(sites.requests.any { "UPLOAD" in it })
-        assertEquals("one ZIP, never single downloads", 1, sites.requests.count { it == "POST /download.php" })
     }
 
     @Test
     fun heartsStayIfTheUserWantsThat() {
-        settings.update { it.copy(removeHearts = false, bankFormat = "mp3") }
+        settings.update { it.copy(removeHearts = false) }
         store.add(listOf(bsb("0042")))
         run()
-        assertEquals("mp3", sites.lastFormat)
+        takeFile(PageFile(sites.zip("42")))
         assertTrue("42" in sites.hearts)
     }
 
     @Test
-    fun bankPageBeforeTheDownload() {
-        sites.interstitial = true
+    fun heartsOfMissingSoundsStayForAnotherTry() {
         store.add(listOf(bsb("0042"), bsb("0043")))
-        assertEquals(2, run().done)
+        run()
+        val result = takeFile(PageFile(sites.zip("42")))
+        assertEquals(1, result.failed)
+        assertEquals(Problem.NOT_IN_ZIP, item("BIGSOUNDBANK:43").problem)
+        assertEquals(setOf("7", "43"), sites.hearts.toSet())
+        run()
+        takeFile(PageFile(sites.zip("43")))
+        assertTrue(store.items.all { it.status == Status.DONE })
+        assertEquals("the app still knows that this heart was its own", setOf("7"), sites.hearts.toSet())
+    }
+
+    @Test
+    fun singleFileInsteadOfAZip() {
+        store.add(listOf(bsb("0042"), bsb("0043")))
+        run()
+        assertEquals(1, takeFile(PageFile(sites.audio("42"), "0042-bank.wav")).done)
+        assertArrayEquals(sites.audio("42"), file("My list/Wood/0042-bank.wav").readBytes())
     }
 
     @Test
     fun zipFilesAreMatchedByTitleToo() {
         sites.zipNames = { if (it == "42") "Bank_0042.wav" else "track.wav" }
         store.add(listOf(bsb("0042"), bsb("0043")))
-        assertEquals(2, run().done)
+        run()
+        assertEquals(2, takeFile(PageFile(sites.zip("42,43"))).done)
         assertTrue(file("My list/Wood/track.wav").isFile)
     }
 
@@ -137,7 +185,7 @@ class EngineTest {
         store.add(listOf(fs("11"), fs("12"), fs("13"), bsb("0042")))
         val result = run()
         assertEquals(3, result.failed)
-        assertEquals(1, result.done)
+        assertTrue("the other site goes on", item("BIGSOUNDBANK:42").waitsForPage)
         assertTrue(store.items.filter { it.site == Site.FREESOUND }.all { it.problem == Problem.LOGIN })
         assertEquals("no request after the first refusal", 0, sites.requests.count { "/sounds/12/" in it })
         sites.freesoundIn = true

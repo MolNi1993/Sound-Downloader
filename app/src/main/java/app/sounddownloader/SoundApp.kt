@@ -11,24 +11,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import java.io.File
 
-/** Everything the screens and the service share. Tests replace the addresses of the sites. */
-class Graph(context: Context, val homes: Map<Site, String> = Site.entries.associateWith { it.home }) {
+/** Everything the screens and the service share. Tests replace the addresses of the sites and the way to them. */
+class Graph(
+    context: Context,
+    val homes: Map<Site, String> = Site.entries.associateWith { it.home },
+    access: ((home: String) -> Web)? = null,
+) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = Settings(context)
     val log = DebugLog(context, settings)
     val store = ListStore(context)
 
-    /** One identity for the sign-in browser and the downloads, with the app's name added openly. */
+    /** The built-in browser names the app openly. */
     val userAgent: String by lazy {
         runCatching { WebSettings.getDefaultUserAgent(context) }.getOrDefault("Mozilla/5.0 (Linux; Android)") +
             " SoundDownloader/${BuildConfig.VERSION_NAME}"
     }
-    private val http = Http(WebViewCookies()) { userAgent }
-    private val freesound = Freesound(http, homes.getValue(Site.FREESOUND))
-    private val bank = BigSoundBank(http, homes.getValue(Site.BIGSOUNDBANK))
+    private val webs = homes.mapValues { (_, home) -> access?.invoke(home) ?: BrowserWeb(context, home, { userAgent }, scope) }
+    private val freesound = Freesound(webs.getValue(Site.FREESOUND), homes.getValue(Site.FREESOUND))
+    private val bank = BigSoundBank(webs.getValue(Site.BIGSOUNDBANK), homes.getValue(Site.BIGSOUNDBANK))
     val storage: Storage = DeviceStorage(context, settings)
     val accounts = Accounts(scope, freesound, bank, log, homes)
-    val engine = Engine(context, settings, store, log, http, freesound, bank, storage)
+    /** The page of BigSoundBank while it is open or still handing over a file. */
+    @Volatile var bankPage: BankPage? = null
+    val engine = Engine(context, settings, store, log, webs.values.toList(), freesound, bank, storage)
 }
 
 class SoundApp : Application() {

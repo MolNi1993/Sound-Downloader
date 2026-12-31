@@ -20,7 +20,7 @@
     <string name="welcome_title">打开列表，下载全部声音</string>
     <string name="welcome_text">选择包含 Freesound 和 BigSoundBank 链接的 HTML 文件。应用会下载这些声音，并按类别放入文件夹。</string>
     <string name="accounts">账户</string>
-    <string name="accounts_note">密码在网站页面上输入。应用不会读取或保存密码，只使用登录后的会话。</string>
+    <string name="accounts_note">密码在网站页面上输入。应用既不读取密码，也不读取会话；下载同样在内置浏览器中进行。</string>
     <string name="account_unknown">尚未检查</string>
     <string name="account_checking">正在检查…</string>
     <string name="account_signed_out">未登录</string>
@@ -90,7 +90,7 @@
     <string name="bank_format">BigSoundBank 的文件格式</string>
     <string name="remove_hearts">清理收藏</string>
     <string name="remove_hearts_text">下载后，应用会移除它添加的红心。你自己的收藏会保留。</string>
-    <string name="bank_note">BigSoundBank 要求应用不要逐个获取声音。因此应用会在你的账户中为它们点上红心，再使用网站自带的“Download favorites”，获得一个 ZIP 文件。</string>
+    <string name="bank_note">BigSoundBank 要求应用不要逐个获取声音，并希望由真人开始下载。因此应用会在你的账户中为声音点上红心并打开页面；你在那里点按“Download favorites”，应用随后接收 ZIP 文件。</string>
     <string name="language">语言</string>
     <string name="language_open">点按即可更改</string>
     <string name="language_close">点按即可收起列表</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">继续</string>
     <string name="about">关于</string>
     <string name="about_version">%1$s，版本 %2$s</string>
-    <string name="about_text">本应用与 Freesound 或 BigSoundBank 无关联。每个声音适用其自身许可；作者、许可和来源列在下载文件夹的 Credits.txt 中。使用 AndroidX 和 OkHttp（Apache 许可证 2.0）以及 jsoup（MIT 许可证）。</string>
+    <string name="about_text">本应用与 Freesound 或 BigSoundBank 无关联。每个声音适用其自身许可；作者、许可和来源列在下载文件夹的 Credits.txt 中。使用 AndroidX（Apache 许可证 2.0）以及 jsoup（MIT 许可证）。</string>
     <string name="credits_title">“%1$s”的来源</string>
     <string name="credits_license">许可：</string>
     <string name="notification_title">%1$s – %2$d / %3$d</string>
@@ -140,8 +140,7 @@
     <string name="log_retry">%1$s（%2$s）。%3$d 秒后重试，第 %4$d 次</string>
     <string name="log_site_down">本次运行其余部分跳过 %1$s：%2$s</string>
     <string name="log_space">空间不足：需要 %1$d MB，可用 %2$d MB</string>
-    <string name="log_bank_start">BigSoundBank，第 %1$d / %2$d 包，共 %3$d 个声音</string>
-    <string name="log_bank_form">已请求“Download favorites”，格式 %1$s，%2$d 个声音</string>
+    <string name="log_bank_start">BigSoundBank：正在点红心，声音：%1$d</string>
     <string name="log_heart_added">已加入收藏：%1$s</string>
     <string name="log_heart_stays">无法移除声音 %1$s 的红心：%2$s</string>
     <string name="log_hearts_removed">已清理收藏，应用添加的红心：%1$d</string>
@@ -151,4 +150,14 @@
     <string name="log_zip_missing">已找不到，跳过：%1$s</string>
     <string name="log_time_limit">已达到 Android 六小时后台工作上限</string>
     <string name="log_error">发生错误</string>
+    <string name="problem_browser">内置浏览器没有响应。请在 Play 商店更新“Android System WebView”。</string>
+    <string name="open_bank">打开 BigSoundBank（%1$d）</string>
+    <string name="bank_step_title">BigSoundBank 还差一步</string>
+    <string name="bank_step_text">声音已点上红心。网站要求由你本人开始下载：打开页面并点按“Download”。应用会接收文件并整理好。</string>
+    <string name="bank_step_short">请打开应用：BigSoundBank 还差一步。</string>
+    <string name="bank_hint">在“Download favorites”下点按“Download”。如果下一页也有下载按钮，请一并点按。之后应用会自动接收文件。</string>
+    <string name="phase_tidy">正在清理收藏</string>
+    <string name="log_bank_ready">BigSoundBank：已标记，等待打开页面：%1$d</string>
+    <string name="log_bank_open">BigSoundBank：已打开账户页面，声音：%1$d</string>
+    <string name="log_bank_caught">BigSoundBank：已在页面上开始下载，声音：%1$d</string>
 </resources>

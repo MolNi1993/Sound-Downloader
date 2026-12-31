@@ -28,13 +28,23 @@ class DeviceTest {
     private val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SoundApp
     private val sites = FakeSites()
     private val server = MockWebServer()
+    private var browserWorks = false
 
     @Before
     fun setUp() {
         server.dispatcher = sites
         server.start()
         val base = "http://localhost:${server.port}"
-        app.graph = Graph(app, Site.entries.associateWith { base })
+        val homes = Site.entries.associateWith { base }
+        app.graph = Graph(app, homes)
+        // Needs a working Android System WebView: run with "-e browser true". Otherwise a plain connection
+        // stands in for the browser, and everything around it is still tested.
+        browserWorks = InstrumentationRegistry.getArguments().getString("browser") == "true"
+        android.util.Log.i("DeviceTest", "browser works: $browserWorks")
+        if (!browserWorks) {
+            val plain = PlainWeb()
+            app.graph = Graph(app, homes) { plain }
+        }
         app.graph.settings.update { it.copy(languageChosen = true, pauseSeconds = 2) }
         app.graph.store.clear()
         InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -70,6 +80,7 @@ class DeviceTest {
 
     @Test
     fun signInDownloadAndZip() {
+        org.junit.Assume.assumeTrue(browserWorks)
         sites.realSignIn = true
         android.webkit.CookieManager.getInstance().removeAllCookies(null)
         app.graph.store.add(
@@ -84,14 +95,8 @@ class DeviceTest {
             compose.waitUntil(60_000) { shown(text(R.string.sign_in_needed, "Freesound")) }
             val buttons = compose.onAllNodesWithText(text(R.string.sign_in))
             buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
-            // The test page signs in by itself, and the app then closes it. Emulators without a working
-            // browser component get the same cookie by hand.
-            val byItself = runCatching { compose.waitUntil(40_000) { signedIn() } }.isSuccess
-            if (!byItself) {
-                android.webkit.CookieManager.getInstance().setCookie(app.graph.homes.getValue(Site.FREESOUND), "sessionid=abc; Path=/")
-                if (shown(text(R.string.done))) compose.onNodeWithText(text(R.string.done)).performClick() else app.graph.accounts.refresh()
-            }
-            android.util.Log.i("DeviceTest", "signed in by the page: $byItself")
+            // The test page signs in by itself, and the app then closes it.
+            compose.waitUntil(120_000) { signedIn() }
             compose.waitUntil(60_000) { signedIn() && shown(text(R.string.start_download, 2)) }
 
             compose.onNodeWithText(text(R.string.start_download, 2)).performClick()
@@ -114,17 +119,38 @@ class DeviceTest {
             compose.waitUntil(120_000) { app.graph.engine.flow.value.let { s -> !s.running && s.done == 2 && s.outcome == Outcome.FINISHED } && app.graph.store.items.all { i -> i.status == Status.DONE } }
             assertEquals(1, count("11__user11__sound%.wav"))
 
-            app.graph.accounts.signOut(Site.FREESOUND)
-            assertTrue("sessionid" !in android.webkit.CookieManager.getInstance().getCookie(app.graph.homes.getValue(Site.FREESOUND)).orEmpty())
+            it.onActivity { app.graph.accounts.signOut(Site.FREESOUND) }
+            compose.waitUntil(60_000) { app.graph.accounts.flow.value[Site.FREESOUND] == Account.SignedOut }
         }
     }
 
     @Test
     fun zipIsSavedAndCanBeRead() {
-        app.graph.store.add(listOf(SoundItem(Site.BIGSOUNDBANK, "42", "https://bigsoundbank.com/s0042.html", "Wood", "Device ZIP", "Wood", sizeBytes = 200_000)))
+        app.graph.store.add(
+            listOf(
+                SoundItem(Site.FREESOUND, "11", "https://freesound.org/people/user11/sounds/11/", "Bell", "Device ZIP", "Bells", sizeBytes = 200_000),
+                SoundItem(Site.BIGSOUNDBANK, "42", "https://bigsoundbank.com/s0042.html", "Wood", "Device ZIP", "Wood", sizeBytes = 200_000),
+            ),
+        )
         ActivityScenario.launch(MainActivity::class.java).use {
             it.onActivity { activity -> DownloadService.start(activity) }
-            compose.waitUntil(120_000) { app.graph.store.items.single().status == Status.DONE && !app.graph.engine.flow.value.running }
+            val manager = app.getSystemService(NotificationManager::class.java)
+            compose.waitUntil(60_000) { manager.activeNotifications.any { n -> n.isOngoing } }
+            compose.waitUntil(120_000) { app.graph.store.items.any { i -> i.waitsForPage } && !app.graph.engine.flow.value.running }
+            compose.waitUntil(30_000) { shown(text(R.string.bank_step_title)) }
+            app.graph.engine.startBankFile(
+                app.graph.scope,
+                object : BankFile {
+                    override suspend fun receive(target: java.io.File, onProgress: (Long, Long?) -> Unit): Downloaded {
+                        target.writeBytes(sites.zip("42,7"))
+                        return Downloaded("favorites.zip", target.length())
+                    }
+
+                    override fun stop() = Unit
+                    override fun close() = Unit
+                },
+            )
+            compose.waitUntil(120_000) { app.graph.store.items.all { i -> i.status == Status.DONE } && !app.graph.engine.flow.value.running }
             assertEquals(setOf("7"), sites.hearts.toSet())
         }
         val job = app.graph.engine.startZip(app.graph.scope)
@@ -135,7 +161,7 @@ class DeviceTest {
         assertNotNull(zip)
         val names = java.util.zip.ZipInputStream(zip!!.second.inputStream()).use { z -> generateSequence { z.nextEntry?.name }.toSet() }
         // Android adds a number if files from an earlier installation are still there.
-        assertEquals(setOf("Wood/42-sound.wav", "Credits.txt"), names.map { it.replace(Regex(""" \(\d+\)"""), "") }.toSet())
+        assertEquals(setOf("Bells/11__user11__sound.wav", "Wood/42-sound.wav", "Credits.txt"), names.map { it.replace(Regex(""" \(\d+\)"""), "") }.toSet())
         assertEquals(1, count("42-sound%.wav"))
     }
 }

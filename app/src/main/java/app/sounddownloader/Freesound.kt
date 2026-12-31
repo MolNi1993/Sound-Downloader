@@ -1,6 +1,5 @@
 package app.sounddownloader
 
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.jsoup.Jsoup
 import java.io.File
 
@@ -24,11 +23,11 @@ data class SoundPage(
 )
 
 /** Freesound: one sound page, then the download button of that page, with the user's own session. */
-class Freesound(private val http: Http, private val base: String = Site.FREESOUND.home) {
+class Freesound(private val web: Web, private val base: String = Site.FREESOUND.home) {
 
     /** /home/ leads to the user's own page when signed in, otherwise to the sign-in page. */
     suspend fun account(): Account {
-        val target = http.page("$base/home/", follow = false).location.orEmpty()
+        val target = web.page("$base/home/").path
         val name = Regex("""/people/([^/?#]+)""").find(target)?.groupValues?.get(1)
         return when {
             name != null -> Account.SignedIn(name)
@@ -38,8 +37,8 @@ class Freesound(private val http: Http, private val base: String = Site.FREESOUN
     }
 
     suspend fun open(item: SoundItem): SoundPage {
-        val page = http.page(address(item))
-        return parse(page.body, page.url.toString(), item.id)
+        val page = web.page(address(item))
+        return parse(page.body, page.url, item.id)
     }
 
     private fun address(item: SoundItem) = base + item.url.removePrefix(Site.FREESOUND.home)
@@ -53,7 +52,7 @@ class Freesound(private val http: Http, private val base: String = Site.FREESOUN
         val size = doc.getElementsMatchingOwnText("""^[\d.,]+\s*[KMG]?B$""").firstOrNull()?.text().orEmpty()
         return SoundPage(
             downloadUrl = url,
-            fileName = url.toHttpUrl().pathSegments.last { it.isNotEmpty() },
+            fileName = pathOf(url).substringAfterLast('/').ifEmpty { "freesound-$id" },
             sizeBytes = ListParser.parseSize(size),
             author = Regex("""/people/([^/]+)/""").find(url)?.groupValues?.get(1).orEmpty(),
             license = license?.text().orEmpty(),
@@ -62,8 +61,8 @@ class Freesound(private val http: Http, private val base: String = Site.FREESOUN
     }
 
     suspend fun download(page: SoundPage, item: SoundItem, target: File, onProgress: (Long, Long?) -> Unit): Downloaded =
-        http.download(page.downloadUrl, target, referer = address(item), onProgress = onProgress) { answer ->
+        web.download(page.downloadUrl, target, referer = address(item), onProgress = onProgress) { answer ->
             // Without a session Freesound answers with its sign-in page.
-            throw SiteException(if ("/login" in answer.url.encodedPath) Problem.LOGIN else Problem.LAYOUT, answer.url.encodedPath)
+            throw SiteException(if ("/login" in answer.path) Problem.LOGIN else Problem.LAYOUT, answer.path)
         }
 }

@@ -20,7 +20,7 @@
     <string name="welcome_title">افتح قائمة واحصل على كل الأصوات</string>
     <string name="welcome_text">اختر ملف HTML يحتوي على روابط إلى Freesound وBigSoundBank. ينزّل التطبيق الأصوات ويرتبها في مجلدات حسب الفئة.</string>
     <string name="accounts">الحسابات</string>
-    <string name="accounts_note">تُدخل كلمة المرور في الموقع نفسه. لا يقرؤها التطبيق ولا يحفظها، بل يستخدم الجلسة الناتجة فقط.</string>
+    <string name="accounts_note">تُدخل كلمة المرور في الموقع نفسه. لا يقرأ التطبيق كلمة المرور ولا الجلسة؛ والتنزيلات أيضًا تجري في المتصفح المدمج.</string>
     <string name="account_unknown">لم يُتحقق منه بعد</string>
     <string name="account_checking">جارٍ التحقق…</string>
     <string name="account_signed_out">لم يُسجَّل الدخول</string>
@@ -90,7 +90,7 @@
     <string name="bank_format">صيغة ملفات BigSoundBank</string>
     <string name="remove_hearts">ترتيب المفضلة</string>
     <string name="remove_hearts_text">بعد التنزيل يزيل التطبيق القلوب التي أضافها. تبقى مفضلاتك أنت.</string>
-    <string name="bank_note">يطلب BigSoundBank ألا تجلب التطبيقات أصواته واحدًا تلو الآخر. لذلك يضع التطبيق عليها قلبًا في حسابك ويستخدم خيار الموقع «Download favorites» الذي يعطي ملف ZIP واحدًا.</string>
+    <string name="bank_note">يطلب BigSoundBank ألا تجلب التطبيقات أصواته واحدًا تلو الآخر، ويريد أن يبدأ شخصٌ التنزيل. لذلك يضع التطبيق قلبًا على الأصوات في حسابك ويفتح الصفحة؛ تضغط هناك «Download favorites» ويستلم التطبيق ملف ZIP.</string>
     <string name="language">اللغة</string>
     <string name="language_open">اضغط للتغيير</string>
     <string name="language_close">اضغط لطي القائمة</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">متابعة</string>
     <string name="about">حول التطبيق</string>
     <string name="about_version">%1$s، الإصدار %2$s</string>
-    <string name="about_text">لا صلة للتطبيق بـ Freesound أو BigSoundBank. لكل صوت ترخيصه؛ ويرد المؤلف والترخيص والمصدر في ملف Credits.txt داخل مجلد التنزيل. يستخدم AndroidX وOkHttp (ترخيص Apache 2.0) وjsoup (ترخيص MIT).</string>
+    <string name="about_text">لا صلة للتطبيق بـ Freesound أو BigSoundBank. لكل صوت ترخيصه؛ ويرد المؤلف والترخيص والمصدر في ملف Credits.txt داخل مجلد التنزيل. يستخدم AndroidX (ترخيص Apache 2.0) وjsoup (ترخيص MIT).</string>
     <string name="credits_title">مصادر «%1$s»</string>
     <string name="credits_license">الترخيص:</string>
     <string name="notification_title">%1$s – %2$d من %3$d</string>
@@ -140,8 +140,7 @@
     <string name="log_retry">%1$s (%2$s). المحاولة التالية بعد %3$d ث، المحاولة %4$d</string>
     <string name="log_site_down">سيُتخطى %1$s لبقية العملية: %2$s</string>
     <string name="log_space">المساحة غير كافية: يلزم %1$d MB والمتاح %2$d MB</string>
-    <string name="log_bank_start">BigSoundBank، الحزمة %1$d من %2$d وفيها %3$d من الأصوات</string>
-    <string name="log_bank_form">طُلب «Download favorites»، الصيغة %1$s، %2$d من الأصوات</string>
+    <string name="log_bank_start">BigSoundBank: وضع القلوب، الأصوات: %1$d</string>
     <string name="log_heart_added">أُضيف إلى المفضلة: %1$s</string>
     <string name="log_heart_stays">تعذّرت إزالة قلب الصوت %1$s: %2$s</string>
     <string name="log_hearts_removed">رُتّبت المفضلة، القلوب التي أضافها التطبيق: %1$d</string>
@@ -151,4 +150,14 @@
     <string name="log_zip_missing">لم يعد موجودًا، تم تخطيه: %1$s</string>
     <string name="log_time_limit">بلغ حد Android للعمل في الخلفية وهو ست ساعات</string>
     <string name="log_error">حدث خطأ</string>
+    <string name="problem_browser">المتصفح المدمج لا يستجيب. حدّث «Android System WebView» من متجر Play.</string>
+    <string name="open_bank">فتح BigSoundBank (%1$d)</string>
+    <string name="bank_step_title">بقيت خطوة واحدة لـ BigSoundBank</string>
+    <string name="bank_step_text">وُضع قلب على الأصوات. يريد الموقع أن تبدأ التنزيل بنفسك: افتح الصفحة واضغط «Download». يستلم التطبيق الملف ويرتبه.</string>
+    <string name="bank_step_short">افتح التطبيق: بقيت خطوة واحدة لـ BigSoundBank.</string>
+    <string name="bank_hint">تحت «Download favorites» اضغط «Download». إذا أظهرت الصفحة التالية زر تنزيل أيضًا فاضغطه. بعد ذلك يستلم التطبيق الملف تلقائيًا.</string>
+    <string name="phase_tidy">جارٍ ترتيب المفضلة</string>
+    <string name="log_bank_ready">BigSoundBank: مُعلَّمة وبانتظار الصفحة: %1$d</string>
+    <string name="log_bank_open">BigSoundBank: فُتحت صفحة الحساب، الأصوات: %1$d</string>
+    <string name="log_bank_caught">BigSoundBank: بدأ التنزيل في الصفحة، الأصوات: %1$d</string>
 </resources>

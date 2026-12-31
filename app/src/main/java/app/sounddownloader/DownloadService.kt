@@ -54,6 +54,7 @@ class DownloadService : Service() {
         val job = when (intent?.action) {
             ACTION_ZIP -> engine.startZip(graph.scope)
             ACTION_IMPORT -> engine.startImport(graph.scope, intent.data ?: Uri.EMPTY)
+            ACTION_BANK -> graph.bankPage?.let { engine.startBankFile(graph.scope, it) } ?: engine.start(graph.scope)
             else -> engine.start(graph.scope)
         }
         scope.launch {
@@ -145,7 +146,11 @@ class DownloadService : Service() {
 
     private fun resultNotification(state: RunState): android.app.Notification {
         val c = texts()
-        val text = if (state.zipUri != null) c.getString(R.string.zip_ready) else c.outcomeText(state)
+        val text = when {
+            state.zipUri != null -> c.getString(R.string.zip_ready)
+            state.outcome == Outcome.FINISHED && graph.store.items.any { it.waitsForPage } -> c.getString(R.string.bank_step_short)
+            else -> c.outcomeText(state)
+        }
         return NotificationCompat.Builder(this, CHANNEL_RESULT)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(c.getString(R.string.app_name))
@@ -165,6 +170,7 @@ class DownloadService : Service() {
         private const val ACTION_STOP = "stop"
         private const val ACTION_ZIP = "zip"
         private const val ACTION_IMPORT = "import"
+        private const val ACTION_BANK = "bank"
 
         private fun run(context: Context, action: String, data: Uri? = null) = ContextCompat.startForegroundService(
             context, Intent(context, DownloadService::class.java).setAction(action).setData(data).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
@@ -172,6 +178,7 @@ class DownloadService : Service() {
 
         fun start(context: Context) = run(context, ACTION_START)
         fun zip(context: Context) = run(context, ACTION_ZIP)
+        fun bank(context: Context) = run(context, ACTION_BANK)
         fun import(context: Context, uri: Uri) = run(context, ACTION_IMPORT, uri)
     }
 }

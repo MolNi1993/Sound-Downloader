@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
-  <a href="../../releases/latest"><img alt="Version 1.0" src="https://img.shields.io/badge/Version-1.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
   <img alt="Internet: Freesound and BigSoundBank only" src="https://img.shields.io/badge/Internet-Freesound%20%26%20BigSoundBank%20only-lightgrey">
 </p>
 
@@ -37,7 +37,7 @@ liste préparée.
 <p align="center">
   <img src="docs/screenshots/fr/list.png" width="24%" alt="Une liste chargée avec ses catégories">
   <img src="docs/screenshots/fr/progress.png" width="24%" alt="Téléchargement en cours">
-  <img src="docs/screenshots/fr/settings.png" width="24%" alt="Paramètres avec comptes et dossiers">
+  <img src="docs/screenshots/fr/bank-step.png" width="24%" alt="La seule étape pour BigSoundBank">
   <img src="docs/screenshots/fr/progress-dark.png" width="24%" alt="Téléchargement en mode sombre">
 </p>
 
@@ -46,7 +46,8 @@ liste préparée.
 - **Lit les listes.** Les titres deviennent des catégories. Description, auteur, taille et licence s’affichent
   à côté de chaque son. Les fichiers texte et Markdown contenant des liens conviennent aussi.
 - **Se connecte aux deux sites.** Dans *Paramètres > Comptes*, vous vous connectez sur la page du site
-  lui-même. L’appli ne lit pas votre mot de passe et ne l’enregistre pas.
+  lui-même. L’appli ne lit ni votre mot de passe ni la session : les téléchargements
+  passent aussi par le navigateur intégré.
 - **Affiche la progression :** pourcentage, temps écoulé, temps restant estimé, son en cours.
 - **Travaille en arrière-plan** avec une notification. Un téléchargement interrompu reprend, et le démarrage
   suivant continue avec ce qui manque.
@@ -82,10 +83,11 @@ Ouvrez la liste avec le bouton de l’appli, ou partagez le fichier vers Sound D
 - **Freesound :** l’appli ouvre les pages des sons l’une après l’autre et utilise leur bouton de
   téléchargement, avec au moins deux secondes de pause entre deux sons.
 - **BigSoundBank** demande aux scripts de ne pas récupérer ses fichiers audio un par un
-  ([ai.txt](https://bigsoundbank.com/ai.txt)) et propose « Download favorites » pour les grandes quantités.
-  C’est exactement ce que fait l’appli dans votre compte : elle marque les sons d’un cœur, demande un ZIP, le
-  décompresse et retire les cœurs qu’elle a ajoutés. Vos propres favoris restent. Le site est tenu par une
-  seule personne et vit de [dons](https://bigsoundbank.com/donation.html).
+  ([ai.txt](https://bigsoundbank.com/ai.txt)), propose « Download favorites » pour les grandes quantités et veut
+  qu’une personne lance ce téléchargement. L’appli marque donc les sons d’un cœur dans votre compte et ouvre la
+  page. Vous y touchez *Download* ; l’appli récupère le fichier ZIP, le décompresse et retire les cœurs qu’elle a
+  ajoutés. Vos propres favoris restent. Le site est tenu par une seule personne et vit de
+  [dons](https://bigsoundbank.com/donation.html).
 
 Google n’autorise pas « Continue with Google » dans les applis. Pour BigSoundBank, utilisez l’adresse e-mail et
 le mot de passe.
@@ -101,15 +103,17 @@ BigSoundBank* dans le menu. L’appli range alors les fichiers de la même faço
 
 - Les deux sites peuvent modifier leurs pages à tout moment. Si un son ne fonctionne plus, la raison s’affiche ;
   les détails sont dans le journal de débogage.
-- La version 1.0 a été testée en simulation et sur un émulateur, avec des copies reconstruites des pages des deux
-  sites. Les étapes après la connexion n’ont pas pu être testées avec de vrais comptes.
+- La version 2.0 a été testée avec des copies reconstruites des pages des deux sites : le navigateur intégré avec
+  Chromium, le reste en simulation et sur un émulateur. Elle n’a pas encore été testée avec de vrais comptes.
+- Google Play Protect a mis en garde contre la première version de cette appli. La version 2.0 ne lit plus aucune
+  donnée de session, ce qui en était peut-être la cause. L’affichage d’un avertissement dépend de Google.
 - Android limite ce type de travail en arrière-plan à six heures par jour. Relancez ensuite.
 - Sans lien avec Freesound ni BigSoundBank. La licence de chaque son s’applique.
 
 ## Confidentialité
 
-Pas de serveur, pas de statistiques, pas de publicité. L’appli ne communique qu’avec les deux sites. Les
-cookies de session restent dans l’espace privé de l’appli, et la sauvegarde Android est désactivée pour elle.
+Pas de serveur, pas de statistiques, pas de publicité. L’appli ne communique qu’avec les deux sites. La
+session reste dans le navigateur intégré, l’appli ne la lit pas. La sauvegarde Android est désactivée.
 Le journal ne contient ni mots de passe, ni cookies, ni jetons, mais les noms et adresses des sons.
 
 ## Compilation
@@ -125,10 +129,12 @@ Il faut JDK 17 ou plus récent et le SDK Android avec la plateforme 37.2.
 La dernière commande nécessite un appareil connecté ou un émulateur. Elle utilise un serveur de test sur
 l’appareil et enregistre de petits fichiers de test dans `Download/Sound Downloader`.
 
+Les tests du navigateur nécessitent un Chromium sans interface : ajoutez `-Pchromium=<chemin>` à la deuxième commande.
+
 Pour une version signée, placez un keystore et `signing.properties` dans un dossier `signing` (clés
 `github.storeFile`, `github.storePassword`, `github.keyAlias`, `github.keyPassword`), puis lancez
 `./gradlew assembleGithubRelease`. Le dossier est exclu de Git.
 
 ## Licence
 
-[Licence Apache 2.0](LICENSE). Utilise AndroidX, Kotlin et OkHttp (licence Apache 2.0) ainsi que jsoup (licence MIT).
+[Licence Apache 2.0](LICENSE). Utilise AndroidX et Kotlin (licence Apache 2.0) ainsi que jsoup (licence MIT).

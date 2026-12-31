@@ -72,6 +72,7 @@ interface HomeActions {
     fun log()
     fun zip()
     fun importZip()
+    fun openBank()
     fun select(keys: Set<String>, selected: Boolean)
 }
 
@@ -85,6 +86,7 @@ fun Problem.text(): Int = when (this) {
     Problem.BUSY -> R.string.problem_busy
     Problem.NETWORK -> R.string.problem_network
     Problem.SERVER -> R.string.problem_server
+    Problem.BROWSER -> R.string.problem_browser
     Problem.LAYOUT -> R.string.problem_layout
     Problem.NOT_IN_ZIP -> R.string.problem_not_in_zip
     Problem.STORAGE -> R.string.problem_storage
@@ -144,12 +146,16 @@ private fun BottomButtons(items: List<SoundItem>, run: RunState, actions: HomeAc
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val open = items.count { it.selected && it.status != Status.DONE }
+            val marked = items.count { it.waitsForPage }
             when {
                 run.running -> Button(
                     actions::stop, Modifier.fillMaxWidth().height(52.dp),
                     colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary),
                 ) { Text(stringResource(R.string.stop)) }
                 items.isEmpty() -> Button(actions::openList, Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.open_list)) }
+                marked > 0 && marked == open -> Button(actions::openBank, Modifier.fillMaxWidth().height(52.dp)) {
+                    Text(stringResource(R.string.open_bank, marked))
+                }
                 else -> Button(actions::start, Modifier.fillMaxWidth().height(52.dp), enabled = open > 0) {
                     Text(stringResource(R.string.start_download, open))
                 }
@@ -231,7 +237,11 @@ private fun SoundList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "panel") { ProgressPanel(items, run, target) }
-        if (!run.running && run.outcome != Outcome.NONE) item(key = "result") { Result(items, run, actions) }
+        val marked = items.count { it.waitsForPage }
+        if (!run.running && marked > 0) item(key = "bank") { BankStep(marked, button = items.any { it.selected && it.status != Status.DONE && !it.waitsForPage }, actions) }
+        if (!run.running && run.outcome != Outcome.NONE && (marked == 0 || run.outcome != Outcome.FINISHED || run.failed > 0)) {
+            item(key = "result") { Result(items, run, actions) }
+        }
         val missing = Site.entries.filter { site -> items.any { it.site == site } && accounts[site] !is Account.SignedIn }
         if (missing.isNotEmpty() && !run.running) item(key = "accounts") {
             Card(colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest), shape = MaterialTheme.shapes.medium) {
@@ -318,6 +328,20 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
     Column(modifier) {
         Text(label, color = Panel.muted, style = MaterialTheme.typography.labelLarge)
         Text(value, color = Panel.text, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+/** The one step the site leaves to the user. */
+@Composable
+private fun BankStep(marked: Int, button: Boolean, actions: HomeActions) {
+    val colors = MaterialTheme.colorScheme
+    Card(colors = CardDefaults.cardColors(colors.secondaryContainer, colors.onSecondaryContainer), shape = MaterialTheme.shapes.medium) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.bank_step_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.bank_step_text), style = MaterialTheme.typography.bodyMedium)
+            // Otherwise the main button at the bottom does the same.
+            if (button) Button(actions::openBank) { Text(stringResource(R.string.open_bank, marked)) }
+        }
     }
 }
 

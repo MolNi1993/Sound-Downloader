@@ -31,6 +31,7 @@ enum class Phase(@param:StringRes val text: Int) {
     HEARTS(R.string.phase_hearts),
     WAIT_ZIP(R.string.phase_wait_zip),
     UNPACK(R.string.phase_unpack),
+    TIDY(R.string.phase_tidy),
     PAUSE(R.string.phase_pause),
     RETRY(R.string.phase_retry),
     ZIP(R.string.phase_zip),
@@ -60,7 +61,7 @@ class Engine(
     private val settings: Settings,
     private val store: ListStore,
     private val log: DebugLog,
-    private val http: Http,
+    private val webs: List<Web>,
     private val freesound: Freesound,
     private val bank: BigSoundBank,
     private val storage: Storage,
@@ -74,6 +75,7 @@ class Engine(
     private var job: Job? = null
     private var stopReason = Outcome.STOPPED
     private var meter: ProgressMeter? = null
+    @Volatile private var bankFile: BankFile? = null
     private val temp = File(context.cacheDir, "parts")
 
     /** The whole site is out for this run, for example because the session has ended. */
@@ -85,6 +87,12 @@ class Engine(
     fun start(scope: CoroutineScope): Job = launch(scope) { downloadAll() }
     fun startZip(scope: CoroutineScope): Job = launch(scope) { makeZip() }
     fun startImport(scope: CoroutineScope, uri: Uri): Job = launch(scope) { importZip(uri) }
+
+    /** Takes over the file that the user has started on the page of BigSoundBank. */
+    fun startBankFile(scope: CoroutineScope, file: BankFile): Job {
+        bankFile = file
+        return launch(scope) { receiveBankFile(file) }
+    }
 
     @Synchronized
     private fun launch(scope: CoroutineScope, work: suspend () -> Unit): Job {
@@ -102,7 +110,8 @@ class Engine(
     fun stop(reason: Outcome = Outcome.STOPPED) {
         stopReason = reason
         job?.cancel()
-        http.cancel()
+        webs.forEach { it.cancel() }
+        bankFile?.stop()
     }
 
     fun clearResult() = state.update { if (it.running) it else RunState() }
@@ -153,17 +162,13 @@ class Engine(
         val todo = store.items.filter { it.selected && it.status != Status.DONE }
         store.updateAll { if (it.selected && it.status == Status.FAILED) it.copy(status = Status.WAITING, problem = Problem.NONE) else it }
         val single = todo.filter { it.site == Site.FREESOUND }
-        val batches = batches(todo.filter { it.site == Site.BIGSOUNDBANK })
+        val bankItems = todo.filter { it.site == Site.BIGSOUNDBANK }
         temp.mkdirs()
         temp.listFiles().orEmpty().filter { it.lastModified() < clock() - 7 * 24 * 3600_000L }.forEach { it.delete() }
 
-        meter = ProgressMeter(
-            single.map { ProgressMeter.Part(it.key, it.sizeBytes) } +
-                batches.map { b -> ProgressMeter.Part(b.first().key, if (b.any { it.sizeBytes == 0L }) 0 else b.sumOf { it.sizeBytes }) },
-            clock,
-        )
+        meter = ProgressMeter(todo.map { ProgressMeter.Part(it.key, it.sizeBytes) }, clock)
         state.update { it.copy(total = todo.size) }
-        log.i(R.string.log_run_start, single.size, batches.sumOf { it.size }, storage.describe())
+        log.i(R.string.log_run_start, single.size, bankItems.size, storage.describe())
 
         val needed = todo.sumOf { it.sizeBytes }
         if (context.cacheDir.usableSpace in 1 until needed + SPARE_BYTES) {
@@ -173,7 +178,7 @@ class Engine(
 
         try {
             siteRun(single) { runFreesound(single) }
-            siteRun(batches.flatten()) { batches.forEachIndexed { i, batch -> runBank(batch, i + 1, batches.size) } }
+            siteRun(bankItems) { markForBank(bankItems) }
         } finally {
             // Also after a stop: whatever has been saved gets its credits.
             withContext(NonCancellable) { writeCredits() }
@@ -235,7 +240,7 @@ class Engine(
             Problem.LOGIN, Problem.CHECK, Problem.BUSY -> throw SiteDown(e.problem)
             Problem.NETWORK -> throw RunOver(Outcome.NETWORK)
             Problem.STORAGE -> throw RunOver(Outcome.STORAGE)
-            Problem.REFUSED, Problem.LAYOUT, Problem.SERVER -> {
+            Problem.REFUSED, Problem.LAYOUT, Problem.SERVER, Problem.BROWSER -> {
                 fail(item, e.problem)
                 if (inARow >= 3) throw SiteDown(e.problem)
             }
@@ -248,14 +253,13 @@ class Engine(
         state.update { it.copy(failed = it.failed + 1) }
     }
 
-    private suspend fun runBank(batch: List<SoundItem>, number: Int, count: Int) {
-        val unit = batch.first().key
+    /** Sets the hearts. The rest is up to the user, on the page of the site. */
+    private suspend fun markForBank(items: List<SoundItem>) {
         phase(Phase.HEARTS, Site.BIGSOUNDBANK.label)
-        log.i(R.string.log_bank_start, number, count, batch.size)
-        val hearts = LinkedHashMap<SoundItem, BigSoundBank.Heart>()
-        val added = ArrayList<BigSoundBank.Heart>()
+        log.i(R.string.log_bank_start, items.size)
+        var marked = 0
         try {
-            batch.forEachIndexed { index, item ->
+            items.forEachIndexed { index, item ->
                 if (index > 0) pause(1500)
                 phase(Phase.HEARTS, item.title)
                 store.update(item.key) { it.copy(status = Status.RUNNING, problem = Problem.NONE) }
@@ -263,54 +267,87 @@ class Engine(
                     val heart = retrying { bank.heart(item) }
                     if (!heart.active) {
                         if (!bank.press(heart)) throw SiteException(Problem.LAYOUT, "heart stays empty")
-                        added += heart
                         log.i(R.string.log_heart_added, item.title)
                     }
-                    hearts[item] = heart
+                    store.update(item.key) {
+                        it.copy(status = Status.WAITING, heart = heart.sent, heartByApp = it.heartByApp || !heart.active)
+                    }
+                    marked++
                 } catch (e: SiteException) {
                     if (e.problem != Problem.GONE && e.problem != Problem.LAYOUT) throw e
                     log.i(R.string.log_item_failed, item.title, e.problem, e.detail)
                     fail(item, e.problem)
                 }
             }
-            if (hearts.isEmpty()) return
-            phase(Phase.WAIT_ZIP, Site.BIGSOUNDBANK.label)
-            val form = retrying { bank.favoritesForm(hearts.values.map { it.sent }, settings.value.bankFormat) }
-            log.i(R.string.log_bank_form, form.fields["format"].orEmpty(), hearts.size)
-            val zip = File(temp, "bigsoundbank.zip")
-            zip.delete()
-            val expected = hearts.keys.sumOf { it.sizeBytes }.takeIf { it > 0 }
-            val result = retrying {
-                bank.download(form, zip) { done, total ->
-                    if (done > 0 && state.value.phase != Phase.DOWNLOAD) phase(Phase.DOWNLOAD)
-                    meter?.transfer(unit, done, total ?: expected?.let { maxOf(it, done) })
-                }
-            }
-            phase(Phase.UNPACK)
-            unpack(zip, result.fileName.orEmpty(), hearts.keys.toList())
-            zip.delete()
+            log.i(R.string.log_bank_ready, marked)
         } catch (e: SiteException) {
-            log.i(R.string.log_item_failed, Site.BIGSOUNDBANK.label, e.problem, e.detail)
-            throw when (e.problem) {
-                Problem.NETWORK -> RunOver(Outcome.NETWORK)
-                Problem.STORAGE -> RunOver(Outcome.STORAGE)
-                else -> SiteDown(e.problem)
-            }
-        } finally {
-            meter?.finish(unit)
+            throw bankFailure(e)
         }
-        // Only after success: otherwise the hearts are still needed to fetch the ZIP by hand.
-        if (settings.value.removeHearts) {
-            added.forEach { heart ->
-                pause(800)
+    }
+
+    private fun bankFailure(e: SiteException): Exception {
+        log.i(R.string.log_item_failed, Site.BIGSOUNDBANK.label, e.problem, e.detail)
+        return when (e.problem) {
+            Problem.NETWORK -> RunOver(Outcome.NETWORK)
+            Problem.STORAGE -> RunOver(Outcome.STORAGE)
+            else -> SiteDown(e.problem)
+        }
+    }
+
+    private suspend fun receiveBankFile(file: BankFile) {
+        val items = store.items.filter { it.waitsForPage }
+        meter = ProgressMeter(listOf(ProgressMeter.Part("bank", items.sumOf { it.sizeBytes })), clock)
+        state.update { it.copy(total = items.size) }
+        phase(Phase.WAIT_ZIP, Site.BIGSOUNDBANK.label)
+        log.i(R.string.log_bank_caught, items.size)
+        temp.mkdirs()
+        val zip = File(temp, "bigsoundbank.zip")
+        try {
+            siteRun(items) {
                 try {
-                    bank.press(heart)
+                    val expected = items.sumOf { it.sizeBytes }.takeIf { it > 0 }
+                    val result = file.receive(zip) { done, total ->
+                        if (done > 0 && state.value.phase != Phase.DOWNLOAD) phase(Phase.DOWNLOAD)
+                        meter?.transfer("bank", done, total ?: expected?.let { maxOf(it, done) })
+                    }
+                    phase(Phase.UNPACK)
+                    unpack(zip, result.fileName.orEmpty(), items)
                 } catch (e: SiteException) {
-                    log.i(R.string.log_heart_stays, heart.sent, e.problem)
+                    throw bankFailure(e)
                 }
             }
-            if (added.isNotEmpty()) log.i(R.string.log_hearts_removed, added.size)
+            meter?.finish("bank")
+            tick()
+        } finally {
+            bankFile = null
+            zip.delete()
+            withContext(NonCancellable) {
+                withContext(Dispatchers.Main) { file.close() }
+                writeCredits()
+            }
         }
+        tidyHearts()
+    }
+
+    /** Removes the hearts the app has set, but only of sounds that have arrived. */
+    private suspend fun tidyHearts() {
+        val items = store.items.filter { it.status == Status.DONE && it.heartByApp }
+        if (!settings.value.removeHearts || items.isEmpty()) return
+        phase(Phase.TIDY, Site.BIGSOUNDBANK.label)
+        var removed = 0
+        for (item in items) {
+            pause(800)
+            try {
+                val heart = bank.heart(item)
+                if (heart.active) bank.press(heart)
+                store.update(item.key) { it.copy(heart = "", heartByApp = false) }
+                removed++
+            } catch (e: SiteException) {
+                log.i(R.string.log_heart_stays, item.title, e.problem)
+                if (e.problem != Problem.GONE) break
+            }
+        }
+        log.i(R.string.log_hearts_removed, removed)
     }
 
     /** Sorts the files of a BigSoundBank ZIP into the folders of the list. */
@@ -318,10 +355,8 @@ class Engine(
         val isZip = file.inputStream().use { it.read() == 'P'.code && it.read() == 'K'.code }
         if (!isZip) {
             // A single favorite may arrive as it is, without a ZIP around it.
-            if (items.size != 1 || BigSoundBank.extension(fileName) !in BigSoundBank.AUDIO) {
-                throw SiteException(Problem.LAYOUT, "not a ZIP: $fileName")
-            }
-            complete(items.single(), storage.save(foldersOf(items.single()), freeName(items.single(), fileName), file, others(items.single())))
+            val item = BigSoundBank.match(listOf(fileName), items)[fileName] ?: throw SiteException(Problem.LAYOUT, "not a ZIP: $fileName")
+            complete(item, storage.save(foldersOf(item), freeName(item, fileName), file, others(item)))
             return@withContext
         }
         BigSoundBank.openZip(file).use { zip ->
@@ -369,6 +404,7 @@ class Engine(
         }
         meter?.finish("import")
         writeCredits()
+        tidyHearts()
     }
 
     // ---- Results -------------------------------------------------------------------------------
@@ -486,7 +522,7 @@ class Engine(
                 attempt++
                 val seconds = when (e.problem) {
                     Problem.NETWORK -> listOf(3L, 10L, 30L, 60L).getOrNull(attempt - 1)
-                    Problem.SERVER -> listOf(5L, 20L).getOrNull(attempt - 1)
+                    Problem.SERVER, Problem.BROWSER -> listOf(5L, 20L).getOrNull(attempt - 1)
                     Problem.BUSY -> if (attempt <= 3) (e.retryAfterSeconds ?: (30L shl (attempt - 1))) else null
                     else -> null
                 }
@@ -506,22 +542,5 @@ class Engine(
         const val CREDITS = "Credits.txt"
         private const val SPARE_BYTES = 50_000_000L
         private const val MAX_WAIT_SECONDS = 600L
-        private const val BATCH_BYTES = 700_000_000L
-        private const val BATCH_SOUNDS = 100
-
-        /** BigSoundBank splits downloads above about 1 GB; stay below that. */
-        fun batches(items: List<SoundItem>): List<List<SoundItem>> {
-            val result = ArrayList<MutableList<SoundItem>>()
-            var bytes = 0L
-            for (item in items) {
-                if (result.isEmpty() || result.last().size >= BATCH_SOUNDS || bytes + item.sizeBytes > BATCH_BYTES) {
-                    result += ArrayList<SoundItem>()
-                    bytes = 0
-                }
-                result.last() += item
-                bytes += item.sizeBytes
-            }
-            return result
-        }
     }
 }

@@ -86,6 +86,13 @@ class ScreenshotTest(private val language: String) {
     @Test fun list() = shot("list") { Home(items(Status.WAITING, Status.WAITING, Status.WAITING)) }
     @Test fun progress() = shot("progress") { Home(items(Status.DONE, Status.RUNNING, Status.WAITING), running) }
     @Test fun progressDark() = shot("progress-dark", dark = true) { Home(items(Status.DONE, Status.RUNNING, Status.WAITING), running) }
+    @Test fun bankStep() = shot("bank-step") {
+        Home(
+            items(Status.DONE, Status.DONE, Status.DONE).map { if (it.site == Site.BIGSOUNDBANK) it.copy(heart = it.id) else it.copy(status = Status.DONE) },
+            RunState(outcome = Outcome.FINISHED, percent = 93f, elapsedMs = 41_000, done = 4, total = 5),
+        )
+    }
+
     @Test fun welcome() = shot("welcome") { Home(emptyList(), accounts = accounts + (Site.BIGSOUNDBANK to Account.SignedOut)) }
     @Test fun settings() = shot("settings") { SettingsScreen(settings, accounts, target, false, true, null, nothing()) }
     @Test fun firstLanguage() = shot("first-language") { LanguageScreen(language, {}, {}) }

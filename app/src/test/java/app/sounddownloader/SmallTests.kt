@@ -68,18 +68,10 @@ class SmallTests {
 
     @Test
     fun fileNamesFromHeaders() {
-        assertEquals("a b.zip", Http.fileName("attachment; filename=\"a b.zip\""))
-        assertEquals("plain.zip", Http.fileName("attachment; filename=plain.zip"))
-        assertEquals("fürth.wav", Http.fileName("attachment; filename=\"x.wav\"; filename*=UTF-8''f%C3%BCrth.wav"))
-        assertNull(Http.fileName("inline"))
-    }
-
-    @Test
-    fun largeBankListsAreSplit() {
-        val items = (1..250).map { SoundItem(Site.BIGSOUNDBANK, "$it", "", "", sizeBytes = 10_000_000) }
-        val batches = Engine.batches(items)
-        assertEquals(items, batches.flatten())
-        assertTrue(batches.all { b -> b.size <= 100 && b.sumOf { it.sizeBytes } <= 700_000_000 })
+        assertEquals("a b.zip", Answers.fileName("attachment; filename=\"a b.zip\""))
+        assertEquals("plain.zip", Answers.fileName("attachment; filename=plain.zip"))
+        assertEquals("fürth.wav", Answers.fileName("attachment; filename=\"x.wav\"; filename*=UTF-8''f%C3%BCrth.wav"))
+        assertNull(Answers.fileName("inline"))
     }
 
     @Test
