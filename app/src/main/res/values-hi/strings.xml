@@ -18,7 +18,7 @@
     <string name="start_download">डाउनलोड करें (%1$d)</string>
     <string name="start_anyway">इनके बिना शुरू करें</string>
     <string name="welcome_title">सूची खोलें, सभी ध्वनियाँ पाएँ</string>
-    <string name="welcome_text">Freesound और BigSoundBank के लिंक वाली HTML फ़ाइल चुनें। ऐप ध्वनियाँ डाउनलोड करके उन्हें श्रेणी के अनुसार फ़ोल्डरों में रखता है।</string>
+    <string name="welcome_text">Freesound, BigSoundBank और OpenGameArt के लिंक वाली HTML फ़ाइल चुनें। ऐप ध्वनियाँ डाउनलोड करके उन्हें श्रेणी के अनुसार फ़ोल्डरों में रखता है।</string>
     <string name="accounts">खाते</string>
     <string name="accounts_note">पासवर्ड आप वेबसाइट पर ही डालते हैं। ऐप न पासवर्ड पढ़ता है, न सत्र; डाउनलोड भी ऐप के ब्राउज़र में ही चलते हैं।</string>
     <string name="account_unknown">अभी जाँचा नहीं गया</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">यहाँ सहेजा जाएगा: %1$s</string>
     <string name="list_loaded">लोड हुई ध्वनियाँ: %1$d</string>
     <string name="list_loaded_partly">लोड हुए: %1$d। पहले से सूची में: %2$d। अन्य साइटों के लिंक: %3$d।</string>
-    <string name="list_nothing">इस फ़ाइल में Freesound या BigSoundBank का कोई लिंक नहीं मिला</string>
+    <string name="list_nothing">इस फ़ाइल में Freesound, BigSoundBank या OpenGameArt का कोई लिंक नहीं मिला</string>
     <string name="status_done">डाउनलोड हो गया</string>
     <string name="status_failed">विफल</string>
     <string name="phase_idle">तैयार</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">सूची के शीर्षक फ़ोल्डर के नाम बनते हैं।</string>
     <string name="downloads">डाउनलोड</string>
     <string name="pause_seconds">दो ध्वनियों के बीच विराम: %1$d सेकंड</string>
-    <string name="pause_text">Freesound के सर्वर पर भार कम रखता है।</string>
+    <string name="pause_text">Freesound के सर्वर पर भार कम रखता है। OpenGameArt दो अनुरोधों के बीच 10 सेकंड का अंतर चाहता है; ऐप वहाँ हमेशा इतना रुकता है।</string>
     <string name="bank_format">BigSoundBank के लिए फ़ाइल फ़ॉर्मैट</string>
     <string name="remove_hearts">पसंदीदा साफ़ करें</string>
     <string name="remove_hearts_text">डाउनलोड के बाद ऐप अपने लगाए दिल हटा देता है। आपके अपने पसंदीदा बने रहते हैं।</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">जारी रखें</string>
     <string name="about">ऐप के बारे में</string>
     <string name="about_version">%1$s, संस्करण %2$s</string>
-    <string name="about_text">Freesound या BigSoundBank से कोई संबंध नहीं। हर ध्वनि पर उसका अपना लाइसेंस लागू होता है; लेखक, लाइसेंस और स्रोत डाउनलोड फ़ोल्डर की Credits.txt में हैं। AndroidX (Apache License 2.0) तथा jsoup (MIT License) का उपयोग।</string>
+    <string name="about_text">Freesound, BigSoundBank या OpenGameArt से कोई संबंध नहीं। हर ध्वनि पर उसका अपना लाइसेंस लागू होता है; लेखक, लाइसेंस और स्रोत डाउनलोड फ़ोल्डर की Credits.txt में हैं। AndroidX (Apache License 2.0) तथा jsoup (MIT License) का उपयोग।</string>
     <string name="credits_title">“%1$s” के स्रोत</string>
     <string name="credits_license">लाइसेंस:</string>
     <string name="notification_title">%1$s – %3$d में से %2$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">%1$s का साइन इन पेज खुला</string>
     <string name="log_account">खाता %1$s: %2$s</string>
     <string name="log_signed_out">%1$s से साइन आउट</string>
-    <string name="log_run_start">डाउनलोड शुरू। Freesound: %1$d, BigSoundBank: %2$d, फ़ोल्डर: %3$s</string>
+    <string name="log_run_start">डाउनलोड शुरू। Freesound: %1$d, BigSoundBank: %2$d, OpenGameArt: %3$d, फ़ोल्डर: %4$s</string>
     <string name="log_run_end">दौर समाप्त: %1$s पूरे: %2$d, विफल: %3$d</string>
     <string name="log_item">ध्वनि %2$d में से %1$d: %3$s, %4$s</string>
     <string name="log_item_failed">विफल: %1$s। %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank: चिह्नित, पेज की प्रतीक्षा: %1$d</string>
     <string name="log_bank_open">BigSoundBank: खाता पेज खुला, ध्वनियाँ: %1$d</string>
     <string name="log_bank_caught">BigSoundBank: पेज पर डाउनलोड शुरू, ध्वनियाँ: %1$d</string>
+    <string name="account_not_needed">खाते की ज़रूरत नहीं</string>
+    <string name="check_hint">यदि वेबसाइट पुष्टि माँगे, तो यहीं पुष्टि करें। फिर “हो गया” पर टैप करें और डाउनलोड दोबारा शुरू करें।</string>
+    <string name="credits_notice">लेखक की टिप्पणी:</string>
 </resources>

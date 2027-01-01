@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Knows whether the user is signed in to the two sites. Signing in itself happens on the site's own page. */
+/** Knows whether the user is signed in to the sites. Signing in itself happens on the site's own page. */
 class Accounts(
     private val scope: CoroutineScope,
     private val freesound: Freesound,
@@ -18,17 +18,19 @@ class Accounts(
     private val log: DebugLog,
     private val homes: Map<Site, String>,
 ) {
-    private val state = MutableStateFlow(Site.entries.associateWith<Site, Account> { Account.Unknown })
+    private val state = MutableStateFlow(Site.entries.associateWith { if (it.loginPath == null) Account.NotNeeded else Account.Unknown })
     val flow: StateFlow<Map<Site, Account>> = state
 
     fun refresh() = Site.entries.forEach { site -> scope.launch { check(site) } }
 
     suspend fun check(site: Site): Account {
+        if (site.loginPath == null) return Account.NotNeeded
         state.update { it + (site to Account.Checking) }
         val result = try {
             when (site) {
                 Site.FREESOUND -> freesound.account()
                 Site.BIGSOUNDBANK -> bank.account()
+                Site.OPENGAMEART -> Account.NotNeeded
             }
         } catch (e: SiteException) {
             log.i(R.string.log_item_failed, site.label, e.problem, e.detail)

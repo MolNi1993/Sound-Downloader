@@ -18,7 +18,7 @@
     <string name="start_download">Transferir (%1$d)</string>
     <string name="start_anyway">Começar sem eles</string>
     <string name="welcome_title">Abra uma lista e obtenha todos os sons</string>
-    <string name="welcome_text">Escolha um ficheiro HTML com ligações para o Freesound e o BigSoundBank. A app transfere os sons e organiza-os em pastas por categoria.</string>
+    <string name="welcome_text">Escolha um ficheiro HTML com ligações para o Freesound, o BigSoundBank e o OpenGameArt. A app transfere os sons e organiza-os em pastas por categoria.</string>
     <string name="accounts">Contas</string>
     <string name="accounts_note">A palavra-passe é introduzida no próprio site. A app não lê a palavra-passe nem a sessão; as transferências também decorrem no navegador integrado.</string>
     <string name="account_unknown">Ainda não verificado</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">Guardado em: %1$s</string>
     <string name="list_loaded">Sons carregados: %1$d</string>
     <string name="list_loaded_partly">Carregados: %1$d. Já na lista: %2$d. Ligações para outros sites: %3$d.</string>
-    <string name="list_nothing">Este ficheiro não tem ligações para o Freesound nem o BigSoundBank</string>
+    <string name="list_nothing">Este ficheiro não tem ligações para o Freesound, o BigSoundBank nem o OpenGameArt</string>
     <string name="status_done">Transferido</string>
     <string name="status_failed">Falhou</string>
     <string name="phase_idle">Pronto</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">Os títulos da lista tornam-se nomes de pastas.</string>
     <string name="downloads">Transferência</string>
     <string name="pause_seconds">Pausa entre dois sons: %1$d s</string>
-    <string name="pause_text">Reduz a carga no Freesound.</string>
+    <string name="pause_text">Reduz a carga no Freesound. O OpenGameArt pede 10 segundos entre dois pedidos; a app respeita-os sempre.</string>
     <string name="bank_format">Formato para o BigSoundBank</string>
     <string name="remove_hearts">Arrumar favoritos</string>
     <string name="remove_hearts_text">Depois da transferência, a app remove os corações que colocou. Os seus favoritos mantêm-se.</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">Continuar</string>
     <string name="about">Acerca de</string>
     <string name="about_version">%1$s, versão %2$s</string>
-    <string name="about_text">Sem ligação ao Freesound nem ao BigSoundBank. Cada som tem a sua licença; autor, licença e fonte constam em Credits.txt, na pasta de transferência. Usa AndroidX (licença Apache 2.0) e jsoup (licença MIT).</string>
+    <string name="about_text">Sem ligação ao Freesound, ao BigSoundBank nem ao OpenGameArt. Cada som tem a sua licença; autor, licença e fonte constam em Credits.txt, na pasta de transferência. Usa AndroidX (licença Apache 2.0) e jsoup (licença MIT).</string>
     <string name="credits_title">Fontes de “%1$s”</string>
     <string name="credits_license">Licença:</string>
     <string name="notification_title">%1$s – %2$d de %3$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">Página de início de sessão do %1$s aberta</string>
     <string name="log_account">Conta %1$s: %2$s</string>
     <string name="log_signed_out">Sessão terminada no %1$s</string>
-    <string name="log_run_start">Transferência iniciada. Freesound: %1$d, BigSoundBank: %2$d, pasta: %3$s</string>
+    <string name="log_run_start">Transferência iniciada. Freesound: %1$d, BigSoundBank: %2$d, OpenGameArt: %3$d, pasta: %4$s</string>
     <string name="log_run_end">Fim do processo: %1$s Concluídos: %2$d, falhados: %3$d</string>
     <string name="log_item">Som %1$d de %2$d: %3$s, %4$s</string>
     <string name="log_item_failed">Falhou: %1$s. %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank: marcados e à espera da página: %1$d</string>
     <string name="log_bank_open">BigSoundBank: página da conta aberta, sons: %1$d</string>
     <string name="log_bank_caught">BigSoundBank: transferência iniciada na página, sons: %1$d</string>
+    <string name="account_not_needed">Não é preciso conta</string>
+    <string name="check_hint">Se o site pedir uma confirmação, confirme-a aqui. Depois toque em «Concluído» e inicie a transferência de novo.</string>
+    <string name="credits_notice">Nota do autor:</string>
 </resources>

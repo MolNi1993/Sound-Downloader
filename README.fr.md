@@ -5,15 +5,15 @@
 <h1 align="center">Sound Downloader</h1>
 
 <p align="center">
-  <b>Télécharge tous les sons Freesound et BigSoundBank d’une liste préparée</b><br>
-  Listes HTML · Deux comptes · Téléchargement en arrière-plan · ZIP et sources
+  <b>Télécharge tous les sons Freesound, BigSoundBank et OpenGameArt d’une liste préparée</b><br>
+  Listes HTML · Trois sources · Téléchargement en arrière-plan · ZIP et sources
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
-  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
-  <img alt="Internet: Freesound and BigSoundBank only" src="https://img.shields.io/badge/Internet-Freesound%20%26%20BigSoundBank%20only-lightgrey">
+  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
+  <img alt="Internet: Freesound, BigSoundBank and OpenGameArt only" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
 <p align="center">
@@ -27,9 +27,9 @@
 
 ---
 
-Sound Downloader lit une page HTML contenant des liens vers des sons de [Freesound](https://freesound.org) et de
-[BigSoundBank](https://bigsoundbank.com), les télécharge tous avec vos propres comptes et range les fichiers
-dans des dossiers. Pratique quand un film, un jeu ou un podcast a besoin de plusieurs dizaines de sons d’une
+Sound Downloader lit une page HTML contenant des liens vers des sons de [Freesound](https://freesound.org), de
+[BigSoundBank](https://bigsoundbank.com) et d’[OpenGameArt](https://opengameart.org), les télécharge tous et range les
+fichiers dans des dossiers. Freesound et BigSoundBank s’utilisent avec vos propres comptes. Pratique quand un film, un jeu ou un podcast a besoin de plusieurs dizaines de sons d’une
 liste préparée.
 
 **Téléchargement :** l’APK se trouve sur la [page des versions](../../releases/latest). Nécessite Android 10 ou plus récent.
@@ -45,7 +45,7 @@ liste préparée.
 
 - **Lit les listes.** Les titres deviennent des catégories. Description, auteur, taille et licence s’affichent
   à côté de chaque son. Les fichiers texte et Markdown contenant des liens conviennent aussi.
-- **Se connecte aux deux sites.** Dans *Paramètres > Comptes*, vous vous connectez sur la page du site
+- **Se connecte à Freesound et à BigSoundBank ;** OpenGameArt ne demande pas de compte. Dans *Paramètres > Comptes*, vous vous connectez sur la page du site
   lui-même. L’appli ne lit ni votre mot de passe ni la session : les téléchargements
   passent aussi par le navigateur intégré.
 - **Affiche la progression :** pourcentage, temps écoulé, temps restant estimé, son en cours.
@@ -70,18 +70,25 @@ liste préparée.
   <li><a href="https://freesound.org/people/USER/sounds/12345/">Rain on leaves</a>
       <small>pluie régulière · USER · 8,6 MB · CC0</small></li>
   <li><a href="https://bigsoundbank.com/s0123.html">Thunder</a></li>
+  <li><a href="https://opengameart.org/content/example-page">Cris de chouette (owls.zip)</a></li>
 </ul>
 ```
 
 Seuls les liens sont nécessaires. `<h1>` donne son nom à la liste, le titre le plus proche au-dessus d’un lien
 est sa catégorie, et le texte de `<small>` est facultatif : description, auteur, taille, licence.
 
+Une page d’OpenGameArt peut contenir plusieurs fichiers. Si le lien en nomme un, comme ci-dessus, l’appli ne
+télécharge que celui-ci, sinon tous. Les fichiers ZIP sont enregistrés tels quels.
+
 Ouvrez la liste avec le bouton de l’appli, ou partagez le fichier vers Sound Downloader depuis une autre appli.
 
-## Comment l’appli traite les deux sites
+## Comment l’appli traite les trois sites
 
 - **Freesound :** l’appli ouvre les pages des sons l’une après l’autre et utilise leur bouton de
   téléchargement, avec au moins deux secondes de pause entre deux sons.
+- **OpenGameArt :** l’appli ouvre la page d’une contribution et télécharge ses fichiers. Elle respecte les
+  10 secondes entre deux requêtes que demande le site ([robots.txt](https://opengameart.org/robots.txt)) ; les
+  longues listes prennent donc du temps. La note de l’auteur sur la façon de le citer figure dans `Credits.txt`.
 - **BigSoundBank** demande aux scripts de ne pas récupérer ses fichiers audio un par un
   ([ai.txt](https://bigsoundbank.com/ai.txt)), propose « Download favorites » pour les grandes quantités et veut
   qu’une personne lance ce téléchargement. L’appli marque donc les sons d’un cœur dans votre compte et ouvre la
@@ -101,18 +108,19 @@ BigSoundBank* dans le menu. L’appli range alors les fichiers de la même faço
 
 ## Bon à savoir
 
-- Les deux sites peuvent modifier leurs pages à tout moment. Si un son ne fonctionne plus, la raison s’affiche ;
+- Les sites peuvent modifier leurs pages à tout moment. Si un son ne fonctionne plus, la raison s’affiche ;
   les détails sont dans le journal de débogage.
-- La version 2.0 a été testée avec des copies reconstruites des pages des deux sites : le navigateur intégré avec
-  Chromium, le reste en simulation et sur un émulateur. Elle n’a pas encore été testée avec de vrais comptes.
-- Google Play Protect a mis en garde contre la première version de cette appli. La version 2.0 ne lit plus aucune
+- La version 3.0 a été testée avec des copies reconstruites des pages des trois sites : le navigateur intégré avec
+  Chromium, le reste en simulation et sur un émulateur. Les pages d’OpenGameArt ont été reconstruites d’après le
+  [code source publié](https://github.com/OpenGameArt) du site. Elle n’a pas encore été testée avec les vrais sites.
+- Google Play Protect a mis en garde contre la première version de cette appli. Depuis la version 2.0, elle ne lit plus aucune
   donnée de session, ce qui en était peut-être la cause. L’affichage d’un avertissement dépend de Google.
 - Android limite ce type de travail en arrière-plan à six heures par jour. Relancez ensuite.
-- Sans lien avec Freesound ni BigSoundBank. La licence de chaque son s’applique.
+- Sans lien avec Freesound, BigSoundBank ni OpenGameArt. La licence de chaque son s’applique.
 
 ## Confidentialité
 
-Pas de serveur, pas de statistiques, pas de publicité. L’appli ne communique qu’avec les deux sites. La
+Pas de serveur, pas de statistiques, pas de publicité. L’appli ne communique qu’avec les trois sites. La
 session reste dans le navigateur intégré, l’appli ne la lit pas. La sauvegarde Android est désactivée.
 Le journal ne contient ni mots de passe, ni cookies, ni jetons, mais les noms et adresses des sons.
 

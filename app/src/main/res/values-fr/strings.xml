@@ -18,7 +18,7 @@
     <string name="start_download">Télécharger (%1$d)</string>
     <string name="start_anyway">Démarrer sans eux</string>
     <string name="welcome_title">Ouvrez une liste, récupérez tous les sons</string>
-    <string name="welcome_text">Choisissez un fichier HTML contenant des liens vers Freesound et BigSoundBank. L’appli télécharge les sons et les classe dans des dossiers par catégorie.</string>
+    <string name="welcome_text">Choisissez un fichier HTML contenant des liens vers Freesound, BigSoundBank et OpenGameArt. L’appli télécharge les sons et les classe dans des dossiers par catégorie.</string>
     <string name="accounts">Comptes</string>
     <string name="accounts_note">Vous saisissez votre mot de passe sur le site lui-même. L’appli ne lit ni le mot de passe ni la session ; les téléchargements passent aussi par le navigateur intégré.</string>
     <string name="account_unknown">Pas encore vérifié</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">Enregistrement dans : %1$s</string>
     <string name="list_loaded">Sons chargés : %1$d</string>
     <string name="list_loaded_partly">Chargés : %1$d. Déjà dans la liste : %2$d. Liens vers d’autres sites : %3$d.</string>
-    <string name="list_nothing">Aucun lien vers Freesound ou BigSoundBank dans ce fichier</string>
+    <string name="list_nothing">Aucun lien vers Freesound, BigSoundBank ou OpenGameArt dans ce fichier</string>
     <string name="status_done">Téléchargé</string>
     <string name="status_failed">Échec</string>
     <string name="phase_idle">Prêt</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">Les titres de la liste deviennent des noms de dossiers.</string>
     <string name="downloads">Téléchargement</string>
     <string name="pause_seconds">Pause entre deux sons : %1$d s</string>
-    <string name="pause_text">Ménage les serveurs de Freesound.</string>
+    <string name="pause_text">Ménage les serveurs de Freesound. OpenGameArt demande 10 secondes entre deux requêtes ; l’appli les respecte toujours.</string>
     <string name="bank_format">Format pour BigSoundBank</string>
     <string name="remove_hearts">Ranger les favoris</string>
     <string name="remove_hearts_text">Après le téléchargement, l’appli retire les cœurs qu’elle a ajoutés. Vos propres favoris restent.</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">Continuer</string>
     <string name="about">À propos</string>
     <string name="about_version">%1$s, version %2$s</string>
-    <string name="about_text">Sans lien avec Freesound ni BigSoundBank. Chaque son a sa propre licence ; auteur, licence et source figurent dans Credits.txt, dans le dossier de téléchargement. Utilise AndroidX (licence Apache 2.0) ainsi que jsoup (licence MIT).</string>
+    <string name="about_text">Sans lien avec Freesound, BigSoundBank ni OpenGameArt. Chaque son a sa propre licence ; auteur, licence et source figurent dans Credits.txt, dans le dossier de téléchargement. Utilise AndroidX (licence Apache 2.0) ainsi que jsoup (licence MIT).</string>
     <string name="credits_title">Sources de « %1$s »</string>
     <string name="credits_license">Licence :</string>
     <string name="notification_title">%1$s – %2$d sur %3$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">Page de connexion de %1$s ouverte</string>
     <string name="log_account">Compte %1$s : %2$s</string>
     <string name="log_signed_out">Déconnecté de %1$s</string>
-    <string name="log_run_start">Téléchargement démarré. Freesound : %1$d, BigSoundBank : %2$d, dossier : %3$s</string>
+    <string name="log_run_start">Téléchargement démarré. Freesound : %1$d, BigSoundBank : %2$d, OpenGameArt : %3$d, dossier : %4$s</string>
     <string name="log_run_end">Fin de l’opération : %1$s Terminés : %2$d, en échec : %3$d</string>
     <string name="log_item">Son %1$d sur %2$d : %3$s, %4$s</string>
     <string name="log_item_failed">Échec : %1$s. %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank : marqués, en attente de la page : %1$d</string>
     <string name="log_bank_open">BigSoundBank : page du compte ouverte, sons : %1$d</string>
     <string name="log_bank_caught">BigSoundBank : téléchargement lancé sur la page, sons : %1$d</string>
+    <string name="account_not_needed">Aucun compte nécessaire</string>
+    <string name="check_hint">Si le site demande une confirmation, confirmez ici. Touchez ensuite « Terminé » et relancez le téléchargement.</string>
+    <string name="credits_notice">Note de l’auteur :</string>
 </resources>

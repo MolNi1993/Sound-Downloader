@@ -18,7 +18,7 @@
     <string name="start_download">Descargar (%1$d)</string>
     <string name="start_anyway">Empezar sin ellos</string>
     <string name="welcome_title">Abre una lista y descarga todos los sonidos</string>
-    <string name="welcome_text">Elige un archivo HTML con enlaces a Freesound y BigSoundBank. La app descarga los sonidos y los ordena en carpetas por categoría.</string>
+    <string name="welcome_text">Elige un archivo HTML con enlaces a Freesound, BigSoundBank y OpenGameArt. La app descarga los sonidos y los ordena en carpetas por categoría.</string>
     <string name="accounts">Cuentas</string>
     <string name="accounts_note">La contraseña se escribe en la propia web. La app no lee ni la contraseña ni la sesión; las descargas también se hacen en el navegador integrado.</string>
     <string name="account_unknown">Sin comprobar</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">Se guarda en: %1$s</string>
     <string name="list_loaded">Sonidos cargados: %1$d</string>
     <string name="list_loaded_partly">Cargados: %1$d. Ya en la lista: %2$d. Enlaces a otras webs: %3$d.</string>
-    <string name="list_nothing">No hay enlaces a Freesound ni BigSoundBank en este archivo</string>
+    <string name="list_nothing">No hay enlaces a Freesound, BigSoundBank ni OpenGameArt en este archivo</string>
     <string name="status_done">Descargado</string>
     <string name="status_failed">Error</string>
     <string name="phase_idle">Listo</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">Los títulos de la lista dan nombre a las carpetas.</string>
     <string name="downloads">Descarga</string>
     <string name="pause_seconds">Pausa entre dos sonidos: %1$d s</string>
-    <string name="pause_text">Reduce la carga sobre Freesound.</string>
+    <string name="pause_text">Reduce la carga sobre Freesound. OpenGameArt pide 10 segundos entre dos peticiones; la app siempre los respeta allí.</string>
     <string name="bank_format">Formato para BigSoundBank</string>
     <string name="remove_hearts">Ordenar favoritos</string>
     <string name="remove_hearts_text">Tras la descarga, la app quita los corazones que puso. Tus favoritos se conservan.</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">Continuar</string>
     <string name="about">Acerca de</string>
     <string name="about_version">%1$s, versión %2$s</string>
-    <string name="about_text">Sin relación con Freesound ni BigSoundBank. Cada sonido tiene su propia licencia; autor, licencia y fuente figuran en Credits.txt, en la carpeta de descarga. Usa AndroidX (licencia Apache 2.0) y jsoup (licencia MIT).</string>
+    <string name="about_text">Sin relación con Freesound, BigSoundBank ni OpenGameArt. Cada sonido tiene su propia licencia; autor, licencia y fuente figuran en Credits.txt, en la carpeta de descarga. Usa AndroidX (licencia Apache 2.0) y jsoup (licencia MIT).</string>
     <string name="credits_title">Fuentes de «%1$s»</string>
     <string name="credits_license">Licencia:</string>
     <string name="notification_title">%1$s – %2$d de %3$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">Página de inicio de sesión de %1$s abierta</string>
     <string name="log_account">Cuenta %1$s: %2$s</string>
     <string name="log_signed_out">Sesión cerrada en %1$s</string>
-    <string name="log_run_start">Descarga iniciada. Freesound: %1$d, BigSoundBank: %2$d, carpeta: %3$s</string>
+    <string name="log_run_start">Descarga iniciada. Freesound: %1$d, BigSoundBank: %2$d, OpenGameArt: %3$d, carpeta: %4$s</string>
     <string name="log_run_end">Fin del proceso: %1$s Listos: %2$d, con error: %3$d</string>
     <string name="log_item">Sonido %1$d de %2$d: %3$s, %4$s</string>
     <string name="log_item_failed">Error: %1$s. %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank: marcados y a la espera de la página: %1$d</string>
     <string name="log_bank_open">BigSoundBank: página de la cuenta abierta, sonidos: %1$d</string>
     <string name="log_bank_caught">BigSoundBank: descarga iniciada en la página, sonidos: %1$d</string>
+    <string name="account_not_needed">No hace falta cuenta</string>
+    <string name="check_hint">Si la web pide una confirmación, confírmala aquí. Después toca «Listo» e inicia la descarga de nuevo.</string>
+    <string name="credits_notice">Nota del autor:</string>
 </resources>

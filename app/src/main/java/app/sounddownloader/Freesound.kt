@@ -8,22 +8,31 @@ sealed interface Account {
     data object Unknown : Account
     data object Checking : Account
     data object SignedOut : Account
+    data object NotNeeded : Account
     data class SignedIn(val name: String) : Account
     data class Failed(val problem: Problem) : Account
 }
 
+/** A file on a sound page. [bytes] is 0 if the page does not tell the size. */
+data class SoundFile(val url: String, val name: String, val bytes: Long)
+
 /** What a sound page says about its sound. */
 data class SoundPage(
-    val downloadUrl: String,
-    val fileName: String,
-    val sizeBytes: Long,
+    val files: List<SoundFile>,
     val author: String,
     val license: String,
     val licenseUrl: String,
+    val notice: String = "",
 )
 
+/** A site where every sound has its own page that leads to the file. */
+interface SoundPages {
+    suspend fun open(item: SoundItem): SoundPage
+    suspend fun download(file: SoundFile, item: SoundItem, target: File, onProgress: (Long, Long?) -> Unit): Downloaded
+}
+
 /** Freesound: one sound page, then the download button of that page, with the user's own session. */
-class Freesound(private val web: Web, private val base: String = Site.FREESOUND.home) {
+class Freesound(private val web: Web, private val base: String = Site.FREESOUND.home) : SoundPages {
 
     /** /home/ leads to the user's own page when signed in, otherwise to the sign-in page. */
     suspend fun account(): Account {
@@ -36,7 +45,7 @@ class Freesound(private val web: Web, private val base: String = Site.FREESOUND.
         }
     }
 
-    suspend fun open(item: SoundItem): SoundPage {
+    override suspend fun open(item: SoundItem): SoundPage {
         val page = web.page(address(item))
         return parse(page.body, page.url, item.id)
     }
@@ -51,17 +60,15 @@ class Freesound(private val web: Web, private val base: String = Site.FREESOUND.
         val license = doc.selectFirst("a[href*=creativecommons.org]")
         val size = doc.getElementsMatchingOwnText("""^[\d.,]+\s*[KMG]?B$""").firstOrNull()?.text().orEmpty()
         return SoundPage(
-            downloadUrl = url,
-            fileName = pathOf(url).substringAfterLast('/').ifEmpty { "freesound-$id" },
-            sizeBytes = ListParser.parseSize(size),
+            files = listOf(SoundFile(url, pathOf(url).substringAfterLast('/').ifEmpty { "freesound-$id" }, ListParser.parseSize(size))),
             author = Regex("""/people/([^/]+)/""").find(url)?.groupValues?.get(1).orEmpty(),
             license = license?.text().orEmpty(),
             licenseUrl = license?.attr("href").orEmpty(),
         )
     }
 
-    suspend fun download(page: SoundPage, item: SoundItem, target: File, onProgress: (Long, Long?) -> Unit): Downloaded =
-        web.download(page.downloadUrl, target, referer = address(item), onProgress = onProgress) { answer ->
+    override suspend fun download(file: SoundFile, item: SoundItem, target: File, onProgress: (Long, Long?) -> Unit): Downloaded =
+        web.download(file.url, target, referer = address(item), onProgress = onProgress) { answer ->
             // Without a session Freesound answers with its sign-in page.
             throw SiteException(if ("/login" in answer.path) Problem.LOGIN else Problem.LAYOUT, answer.path)
         }

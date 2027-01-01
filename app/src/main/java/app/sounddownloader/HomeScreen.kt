@@ -203,6 +203,7 @@ fun accountText(account: Account): String = when (account) {
     Account.Unknown -> stringResource(R.string.account_unknown)
     Account.Checking -> stringResource(R.string.account_checking)
     Account.SignedOut -> stringResource(R.string.account_signed_out)
+    Account.NotNeeded -> stringResource(R.string.account_not_needed)
     is Account.SignedIn ->
         if (account.name.isEmpty()) stringResource(R.string.account_signed_in) else stringResource(R.string.account_signed_in_as, account.name)
     is Account.Failed -> stringResource(account.problem.text())
@@ -220,7 +221,7 @@ private fun AccountRow(site: Site, account: Account, actions: HomeActions) {
         }
         if (account is Account.SignedIn) {
             AppIcon(R.drawable.ic_check, null, Modifier.padding(end = 12.dp), MaterialTheme.colorScheme.primary)
-        } else {
+        } else if (account != Account.NotNeeded) {
             TextButton(onClick = { actions.signIn(site) }) { Text(stringResource(R.string.sign_in)) }
         }
     }
@@ -242,7 +243,7 @@ private fun SoundList(
         if (!run.running && run.outcome != Outcome.NONE && (marked == 0 || run.outcome != Outcome.FINISHED || run.failed > 0)) {
             item(key = "result") { Result(items, run, actions) }
         }
-        val missing = Site.entries.filter { site -> items.any { it.site == site } && accounts[site] !is Account.SignedIn }
+        val missing = Site.entries.filter { site -> items.any { it.site == site } && accounts[site].let { it !is Account.SignedIn && it != Account.NotNeeded } }
         if (missing.isNotEmpty() && !run.running) item(key = "accounts") {
             Card(colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest), shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.padding(vertical = 4.dp)) { missing.forEach { AccountRow(it, accounts[it] ?: Account.Unknown, actions) } }

@@ -20,6 +20,9 @@ object ListParser {
     private val bank = Regex(
         """https?://(?:www\.)?bigsoundbank\.com/(?:[^/\s"'<>]*-)?s(\d+)\.html""", RegexOption.IGNORE_CASE,
     )
+    private val gameArt = Regex(
+        """https?://(?:www\.|lpc\.)?opengameart\.org/(content/[\p{L}\p{N}_%-]+|node/\d+)""", RegexOption.IGNORE_CASE,
+    )
     private val size = Regex("""^([\d.,]+)\s*([KMG]?)B$""", RegexOption.IGNORE_CASE)
     private val anyUrl = Regex("""https?://[^\s"'<>)\]]+""")
 
@@ -110,6 +113,11 @@ object ListParser {
             return SoundItem(
                 Site.BIGSOUNDBANK, id, "https://bigsoundbank.com/s$raw.html", text.ifBlank { "BigSoundBank $raw" }, list, category,
             )
+        }
+        gameArt.find(address)?.let { m ->
+            val path = m.groupValues[1]
+            val id = path.substringAfter('/').lowercase(Locale.ROOT)
+            return SoundItem(Site.OPENGAMEART, id, "${Site.OPENGAMEART.home}/$path", text.ifBlank { "OpenGameArt $id" }, list, category)
         }
         return null
     }

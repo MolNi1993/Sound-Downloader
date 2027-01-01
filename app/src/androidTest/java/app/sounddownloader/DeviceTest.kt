@@ -124,6 +124,25 @@ class DeviceTest {
         }
     }
 
+    /** Two files of the same name on one page of OpenGameArt: both are kept, and a second run replaces them. */
+    @Test
+    fun severalFilesOfOneArtPage() {
+        sites.artFiles = listOf("owl.wav" to "owl.wav", "owl_0.wav" to "owl.wav")
+        app.graph.store.add(listOf(SoundItem(Site.OPENGAMEART, "owl-calls", "https://opengameart.org/content/owl-calls", "Owl calls", "Device art", "Owls")))
+        ActivityScenario.launch(MainActivity::class.java).use {
+            repeat(2) { round ->
+                app.graph.store.updateAll { it.copy(status = Status.WAITING) }
+                it.onActivity { activity -> DownloadService.start(activity) }
+                compose.waitUntil(180_000) { app.graph.store.items.all { i -> i.status == Status.DONE } && !app.graph.engine.flow.value.running }
+                assertEquals("round $round", 2, app.graph.store.items.single().saved.map { f -> f.uri }.distinct().size)
+                assertArrayEquals(sites.audio("owl.wav"), download("owl.wav", "Device art")!!.second)
+                assertArrayEquals(sites.audio("owl_0.wav"), download("2_owl.wav", "Device art")!!.second)
+                assertEquals("round $round", 2, count("%owl%.wav"))
+            }
+        }
+        assertEquals("the app keeps to the rest the site asks for", true, sites.artTimes.zipWithNext { a, b -> b - a }.all { it > 9_000 })
+    }
+
     @Test
     fun zipIsSavedAndCanBeRead() {
         app.graph.store.add(

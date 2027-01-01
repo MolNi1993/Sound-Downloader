@@ -57,8 +57,8 @@ class ScreenshotTest(private val language: String) {
         "hi" to listOf("लघु फ़िल्म की ध्वनियाँ", "बारिश", "क़दम", "दरवाज़ा", "पत्तों पर लगातार बारिश", "दूर की गरज", "बजरी पर चमड़े के जूते", "धीमे, लकड़ी पर", "पुराने खलिहान का चरमराता दरवाज़ा"),
     ).let { it[language] ?: it.getValue("en") }
 
-    private fun sound(id: Int, title: String, group: Int, note: Int, author: String, size: Long, license: String, status: Status = Status.WAITING, bank: Boolean = false) = SoundItem(
-        if (bank) Site.BIGSOUNDBANK else Site.FREESOUND, "$id", "", title, words[0], words[group], words[note], author, license,
+    private fun sound(id: Int, title: String, group: Int, note: Int, author: String, size: Long, license: String, status: Status = Status.WAITING, site: Site = Site.FREESOUND) = SoundItem(
+        site, "$id", "", title, words[0], words[group], words[note], author, license,
         sizeBytes = size, status = status,
     )
 
@@ -66,11 +66,11 @@ class ScreenshotTest(private val language: String) {
         sound(1, "Rain on leaves.wav", 1, 4, "field_notes", 14_200_000, "CC0", a),
         sound(2, "Thunder far away", 1, 5, "cloudwatcher", 6_800_000, "CC BY 4.0", b),
         sound(3, "Gravel walk", 2, 6, "studio_north", 3_100_000, "CC0", c),
-        sound(4, "Wood steps slow.wav", 2, 7, "studio_north", 2_400_000, "CC0"),
-        sound(5, "Barn door", 3, 8, "", 1_900_000, "CC0", bank = true),
+        sound(4, "Wood steps slow.wav", 2, 7, "studio_north", 2_400_000, "CC0", site = Site.OPENGAMEART),
+        sound(5, "Barn door", 3, 8, "", 1_900_000, "CC0", site = Site.BIGSOUNDBANK),
     )
 
-    private val accounts = mapOf(Site.FREESOUND to Account.SignedIn("field_notes"), Site.BIGSOUNDBANK to Account.SignedIn(""))
+    private val accounts = mapOf(Site.FREESOUND to Account.SignedIn("field_notes"), Site.BIGSOUNDBANK to Account.SignedIn(""), Site.OPENGAMEART to Account.NotNeeded)
     private val target = "Download/Sound Downloader"
     private val settings = SettingsData(language, true, 1, false, null, true, "wav", true, 3)
 

@@ -55,7 +55,13 @@ fun LoginScreen(site: Site, home: String, userAgent: String, onPage: () -> Unit,
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
                 Text(
-                    stringResource(if (site == Site.BIGSOUNDBANK) R.string.login_hint_bank else R.string.login_hint_freesound),
+                    stringResource(
+                        when (site) {
+                            Site.FREESOUND -> R.string.login_hint_freesound
+                            Site.BIGSOUNDBANK -> R.string.login_hint_bank
+                            Site.OPENGAMEART -> R.string.check_hint
+                        },
+                    ),
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
@@ -93,7 +99,7 @@ fun LoginScreen(site: Site, home: String, userAgent: String, onPage: () -> Unit,
                                 return true
                             }
                         }
-                        loadUrl(home + site.loginPath)
+                        loadUrl(home + (site.loginPath ?: "/"))
                         view = this
                     }
                 },

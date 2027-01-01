@@ -94,6 +94,18 @@ class SmallTests {
     }
 
     @Test
+    fun listsOfEarlierVersionsStayUsable() {
+        val old = """[{"site":"FREESOUND","id":"11","url":"u","title":"T","status":"DONE","savedUri":"content://x/1","savedName":"a.wav","savedBytes":5},{"site":"BIGSOUNDBANK","id":"42","url":"u","title":"B","status":"RUNNING"}]"""
+        val items = soundItemsFromJson(old)
+        assertEquals(listOf(Saved("content://x/1", "a.wav", 5)), items[0].saved)
+        assertEquals(emptyList<Saved>(), items[1].saved)
+        assertEquals(Status.WAITING, items[1].status)
+        val new = items.map { it.copy(notice = "n", saved = it.saved + Saved("content://x/2", "b.wav", 7)) }
+        assertEquals(new, soundItemsFromJson(new.toJson()))
+        assertEquals(12, new[0].savedBytes)
+    }
+
+    @Test
     fun timesAndNumbers() {
         val c = Languages.wrap(context, "de")
         assertEquals("1:05", c.durationText(65_000))

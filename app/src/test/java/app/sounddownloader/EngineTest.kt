@@ -35,6 +35,7 @@ class EngineTest {
     private lateinit var log: DebugLog
     private lateinit var bank: BigSoundBank
     private lateinit var freesound: Freesound
+    private lateinit var gameArt: OpenGameArt
     private lateinit var engine: Engine
     private val scope = CoroutineScope(Dispatchers.Default)
 
@@ -49,8 +50,12 @@ class EngineTest {
         val web = PlainWeb()
         freesound = Freesound(web, base)
         bank = BigSoundBank(web, base)
-        engine = Engine(context, settings, store, log, listOf(web), freesound, bank, FolderStorage(folder.root), timeFactor = 0.001)
+        gameArt = OpenGameArt(web, base)
+        engine = engine(0.001, web)
     }
+
+    private fun engine(factor: Double, web: Web = PlainWeb()) =
+        Engine(context, settings, store, log, listOf(web), freesound, bank, gameArt, FolderStorage(folder.root), timeFactor = factor)
 
     @After
     fun tearDown() = server.close()
@@ -60,6 +65,9 @@ class EngineTest {
 
     private fun bsb(id: String, category: String = "Wood") =
         SoundItem(Site.BIGSOUNDBANK, id.trimStart('0'), "https://bigsoundbank.com/s$id.html", "Bank $id", "My list", category, sizeBytes = 200_000)
+
+    private fun oga(id: String, title: String = "Art $id", category: String = "Owls") =
+        SoundItem(Site.OPENGAMEART, id, "https://opengameart.org/content/$id", title, "My list", category, sizeBytes = 200_000)
 
     private fun run(): RunState = runBlocking {
         withTimeout(30_000) { engine.start(scope).join() }
@@ -117,6 +125,92 @@ class EngineTest {
         val credits = file("My list/Credits.txt").readText()
         assertTrue(credits, "user11" in credits && "Attribution 4.0 – http://creativecommons.org/licenses/by/4.0/" in credits)
         assertTrue("https://bigsoundbank.com/s0042.html" in credits)
+    }
+
+    @Test
+    fun openGameArtNeedsNoAccount() {
+        sites.freesoundIn = false
+        sites.bankIn = false
+        store.add(listOf(oga("owl-calls"), oga("gone")))
+        val result = run()
+        assertEquals(Outcome.FINISHED, result.outcome)
+        assertEquals(1, result.done)
+        assertEquals(Problem.GONE, item("OPENGAMEART:gone").problem)
+        assertEquals("the name is the one the site shows", sites.audio("owl_0.zip").toList(), file("My list/Owls/owl.zip").readBytes().toList())
+        assertEquals("nothing else is loaded, above all no previews or comments", listOf("/content/owl-calls", "/sites/default/files/owl_0.zip", "/content/gone"), sites.requests.map { it.substringAfter(' ') })
+        val credits = file("My list/Credits.txt").readText()
+        assertTrue(credits, "owl.zip\r\n" in credits && "tester_d (OpenGameArt)" in credits && "CC-BY 3.0 – http://creativecommons.org/licenses/by/3.0/" in credits)
+        assertTrue(credits, "Please name the test forest." in credits && "https://opengameart.org/content/owl-calls" in credits)
+    }
+
+    @Test
+    fun theListCanNameOneFileOfThePage() {
+        sites.artFiles = listOf("owl.flac" to "owl.flac", "owl_0.zip" to "owl.zip", "big-owl.zip" to "big-owl.zip")
+        store.add(listOf(oga("owl-calls", "Owl calls (owl.zip)")))
+        assertEquals(1, run().done)
+        assertEquals(listOf("owl.zip"), item("OPENGAMEART:owl-calls").saved.map { it.name })
+        assertEquals(1, sites.requests.count { "/files/" in it })
+    }
+
+    @Test
+    fun severalFilesOfOnePage() {
+        sites.artServer = ""
+        sites.artFiles = listOf("owl.wav" to "owl.wav", "owl_0.wav" to "owl.wav", "owl_1.wav" to "third.wav")
+        sites.artBroken = "owl_1.wav"
+        store.add(listOf(oga("owl-calls"), fs("11", "Owls")))
+        val first = run()
+        assertEquals(1, first.failed)
+        assertEquals(Problem.SERVER, item("OPENGAMEART:owl-calls").problem)
+        assertFalse("nothing by halves", file("My list/Owls/owl.wav").exists())
+        sites.artBroken = ""
+        val second = run()
+        assertEquals(1, second.done)
+        assertEquals(100f, second.percent, 0.01f)
+        assertEquals("what was there already is not loaded again", 1, sites.requests.count { it.endsWith("/owl.wav") })
+        assertEquals(listOf("owl.wav", "2_owl.wav", "third.wav"), item("OPENGAMEART:owl-calls").saved.map { it.name })
+        assertArrayEquals(sites.audio("owl.wav"), file("My list/Owls/owl.wav").readBytes())
+        assertArrayEquals(sites.audio("owl_0.wav"), file("My list/Owls/2_owl.wav").readBytes())
+        runBlocking { engine.startZip(scope).join() }
+        assertEquals(2, engine.flow.value.done)
+        ZipFile(engine.flow.value.zipUri!!).use { z ->
+            assertEquals(
+                setOf("Owls/owl.wav", "Owls/2_owl.wav", "Owls/third.wav", "Owls/11__user11__sound.wav", "Credits.txt"),
+                z.entries().asSequence().map { it.name }.toSet(),
+            )
+        }
+    }
+
+    @Test
+    fun restsBetweenRequestsToOpenGameArt() {
+        store.add(listOf(oga("one"), oga("two")))
+        engine = engine(0.02)
+        assertEquals(2, run().done)
+        val gaps = sites.artTimes.zipWithNext { a, b -> b - a }
+        assertEquals(3, gaps.size)
+        assertTrue("10 s are 200 ms here: $gaps", gaps.all { it >= 180 })
+    }
+
+    @Test
+    fun openGameArtMayAskForAPerson() {
+        sites.artCheck = true
+        store.add(listOf(oga("one"), oga("two"), fs("11")))
+        val result = run()
+        assertEquals("the other site is not affected", 1, result.done)
+        assertTrue(store.items.filter { it.site == Site.OPENGAMEART }.all { it.problem == Problem.CHECK })
+        assertEquals("the app stops right there", 1, sites.artTimes.size)
+    }
+
+    @Test
+    fun readsPagesOfOpenGameArt() {
+        fun page(files: String, author: String = "") =
+            gameArt.parse("""<div class="field field-name-author-submitter"><div class="field-items"><div class="field-item">tester_d</div></div></div>$files""", "${server.url("/")}content/x", oga("x").copy(author = author))
+        val base = server.url("/").toString()
+        val old = page("""<div class="field-name-field-art-files"><a href="http://www.opengameart.org/sites/default/files/a%20b%2B1.ogg">first</a></div>""", "Museum, uploaded by tester_d")
+        assertEquals(listOf(SoundFile(base + "sites/default/files/a%20b%2B1.ogg", "a b+1.ogg", 0)), old.files)
+        assertEquals("the list knows more than the page", "Museum, uploaded by tester_d", old.author)
+        assertEquals("tester_d", page("""<p><a data-fid="3" href="/sites/default/files/c.ogg" type="audio/ogg; length=12">c</a></p>""", "somebody").author)
+        val problem = runCatching { page("<h2>Forum</h2>") }.exceptionOrNull() as SiteException
+        assertEquals(Problem.LAYOUT, problem.problem)
     }
 
     @Test

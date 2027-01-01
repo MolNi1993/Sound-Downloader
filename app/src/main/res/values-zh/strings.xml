@@ -18,7 +18,7 @@
     <string name="start_download">下载（%1$d）</string>
     <string name="start_anyway">不含这些并开始</string>
     <string name="welcome_title">打开列表，下载全部声音</string>
-    <string name="welcome_text">选择包含 Freesound 和 BigSoundBank 链接的 HTML 文件。应用会下载这些声音，并按类别放入文件夹。</string>
+    <string name="welcome_text">选择包含 Freesound、BigSoundBank 和 OpenGameArt 链接的 HTML 文件。应用会下载这些声音，并按类别放入文件夹。</string>
     <string name="accounts">账户</string>
     <string name="accounts_note">密码在网站页面上输入。应用既不读取密码，也不读取会话；下载同样在内置浏览器中进行。</string>
     <string name="account_unknown">尚未检查</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">保存位置：%1$s</string>
     <string name="list_loaded">已载入的声音：%1$d</string>
     <string name="list_loaded_partly">已载入：%1$d。已在列表中：%2$d。其他网站链接：%3$d。</string>
-    <string name="list_nothing">此文件中没有 Freesound 或 BigSoundBank 的链接</string>
+    <string name="list_nothing">此文件中没有 Freesound、BigSoundBank 或 OpenGameArt 的链接</string>
     <string name="status_done">已下载</string>
     <string name="status_failed">失败</string>
     <string name="phase_idle">就绪</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">列表中的标题会成为文件夹名称。</string>
     <string name="downloads">下载</string>
     <string name="pause_seconds">两个声音之间暂停：%1$d 秒</string>
-    <string name="pause_text">减轻 Freesound 服务器的负担。</string>
+    <string name="pause_text">减轻 Freesound 服务器的负担。OpenGameArt 要求两次请求之间间隔 10 秒，应用在那里始终遵守。</string>
     <string name="bank_format">BigSoundBank 的文件格式</string>
     <string name="remove_hearts">清理收藏</string>
     <string name="remove_hearts_text">下载后，应用会移除它添加的红心。你自己的收藏会保留。</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">继续</string>
     <string name="about">关于</string>
     <string name="about_version">%1$s，版本 %2$s</string>
-    <string name="about_text">本应用与 Freesound 或 BigSoundBank 无关联。每个声音适用其自身许可；作者、许可和来源列在下载文件夹的 Credits.txt 中。使用 AndroidX（Apache 许可证 2.0）以及 jsoup（MIT 许可证）。</string>
+    <string name="about_text">本应用与 Freesound、BigSoundBank 或 OpenGameArt 无关联。每个声音适用其自身许可；作者、许可和来源列在下载文件夹的 Credits.txt 中。使用 AndroidX（Apache 许可证 2.0）以及 jsoup（MIT 许可证）。</string>
     <string name="credits_title">“%1$s”的来源</string>
     <string name="credits_license">许可：</string>
     <string name="notification_title">%1$s – %2$d / %3$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">已打开 %1$s 的登录页面</string>
     <string name="log_account">账户 %1$s：%2$s</string>
     <string name="log_signed_out">已退出 %1$s</string>
-    <string name="log_run_start">开始下载。Freesound：%1$d，BigSoundBank：%2$d，文件夹：%3$s</string>
+    <string name="log_run_start">开始下载。Freesound：%1$d，BigSoundBank：%2$d，OpenGameArt：%3$d，文件夹：%4$s</string>
     <string name="log_run_end">本次运行结束：%1$s 完成：%2$d，失败：%3$d</string>
     <string name="log_item">声音 %1$d / %2$d：%3$s，%4$s</string>
     <string name="log_item_failed">失败：%1$s。%2$s（%3$s）</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank：已标记，等待打开页面：%1$d</string>
     <string name="log_bank_open">BigSoundBank：已打开账户页面，声音：%1$d</string>
     <string name="log_bank_caught">BigSoundBank：已在页面上开始下载，声音：%1$d</string>
+    <string name="account_not_needed">无需账户</string>
+    <string name="check_hint">如果网站要求确认，请在此确认。然后点按“完成”，并重新开始下载。</string>
+    <string name="credits_notice">作者说明：</string>
 </resources>

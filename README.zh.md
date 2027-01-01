@@ -5,15 +5,15 @@
 <h1 align="center">Sound Downloader</h1>
 
 <p align="center">
-  <b>从准备好的列表下载全部 Freesound 和 BigSoundBank 声音</b><br>
-  HTML 列表 · 两个账户 · 后台下载 · ZIP 与来源
+  <b>从准备好的列表下载全部 Freesound、BigSoundBank 和 OpenGameArt 声音</b><br>
+  HTML 列表 · 三个来源 · 后台下载 · ZIP 与来源
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
-  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
-  <img alt="Internet: Freesound and BigSoundBank only" src="https://img.shields.io/badge/Internet-Freesound%20%26%20BigSoundBank%20only-lightgrey">
+  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
+  <img alt="Internet: Freesound, BigSoundBank and OpenGameArt only" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
 <p align="center">
@@ -27,8 +27,9 @@
 
 ---
 
-Sound Downloader 读取一个 HTML 页面，其中包含指向 [Freesound](https://freesound.org) 和
-[BigSoundBank](https://bigsoundbank.com) 的音效链接，用你自己的账户下载全部声音，并把文件分类放入文件夹。
+Sound Downloader 读取一个 HTML 页面，其中包含指向 [Freesound](https://freesound.org)、
+[BigSoundBank](https://bigsoundbank.com) 和 [OpenGameArt](https://opengameart.org) 的音效链接，下载全部声音，
+并把文件分类放入文件夹。Freesound 和 BigSoundBank 使用你自己的账户。
 当电影、游戏或播客需要一份清单中的几十个声音时，非常方便。
 
 **下载：** APK 位于[发布页面](../../releases/latest)。需要 Android 10 或更高版本。
@@ -43,7 +44,7 @@ Sound Downloader 读取一个 HTML 页面，其中包含指向 [Freesound](https
 ## 功能
 
 - **读取列表。** 标题会成为类别。每个声音旁显示说明、作者、大小和许可。包含链接的文本和 Markdown 文件也可以使用。
-- **登录两个网站。** 在“设置 > 账户”中，你在网站自己的页面上登录。应用既不读取密码，也不读取会话：下载同样在内置浏览器中进行。
+- **登录 Freesound 和 BigSoundBank；** OpenGameArt 无需账户。在“设置 > 账户”中，你在网站自己的页面上登录。应用既不读取密码，也不读取会话：下载同样在内置浏览器中进行。
 - **显示进度：** 百分比、已用时间、估计剩余时间、当前声音。
 - **在后台工作**，并显示通知。中断的下载会续传，下次开始时会继续下载剩余部分。
 - **保留来源信息。** `Credits.txt` 列出每个声音的作者、许可和来源，符合 CC BY 的要求。
@@ -61,16 +62,21 @@ Sound Downloader 读取一个 HTML 页面，其中包含指向 [Freesound](https
   <li><a href="https://freesound.org/people/USER/sounds/12345/">Rain on leaves</a>
       <small>细雨 · USER · 8.6 MB · CC0</small></li>
   <li><a href="https://bigsoundbank.com/s0123.html">Thunder</a></li>
+  <li><a href="https://opengameart.org/content/example-page">猫头鹰叫声 (owls.zip)</a></li>
 </ul>
 ```
 
 只有链接是必需的。`<h1>` 是列表名称，链接上方最近的标题是它的类别，`<small>` 中的文字可省略：说明、作者、大小、许可。
 
+OpenGameArt 的一个页面可能有多个文件。如果链接像上面那样写明其中一个，应用只下载该文件，否则下载全部。ZIP 文件按原样保存。
+
 用应用内的按钮打开列表，或从其他应用把文件分享给 Sound Downloader。
 
-## 应用如何对待这两个网站
+## 应用如何对待这三个网站
 
 - **Freesound：** 应用逐个打开声音页面并使用页面上的下载按钮，两个声音之间至少暂停两秒。
+- **OpenGameArt：** 应用打开作品页面并下载其中的文件。它遵守网站要求的两次请求之间间隔 10 秒（[robots.txt](https://opengameart.org/robots.txt)），
+  因此较长的列表需要一些时间。作者关于署名的说明会写入 `Credits.txt`。
 - **BigSoundBank** 请求脚本不要逐个获取其音频文件（[ai.txt](https://bigsoundbank.com/ai.txt)），为大量声音提供
   “Download favorites”，并希望由真人开始下载。因此应用会在你的账户中为声音点上红心并打开页面。你在那里点按
   *Download*；应用接收 ZIP 文件，解压，然后移除它添加的红心。你自己的收藏会保留。该网站由一个人运营，依靠
@@ -86,16 +92,17 @@ Google 不允许在应用内使用“Continue with Google”。登录 BigSoundBa
 
 ## 须知
 
-- 两个网站都可能随时更改页面。如果某个声音无法下载，旁边会显示原因；详情见调试日志。
-- 2.0 版使用两个网站的仿制页面进行了测试：内置浏览器部分用 Chromium，其余在模拟环境和模拟器中。尚未用真实账户测试。
-- Google Play Protect 曾对本应用的第一个版本发出警告。2.0 版不再读取任何会话数据，这可能是当时的原因。是否仍会出现警告由
+- 这些网站都可能随时更改页面。如果某个声音无法下载，旁边会显示原因；详情见调试日志。
+- 3.0 版使用三个网站的仿制页面进行了测试：内置浏览器部分用 Chromium，其余在模拟环境和模拟器中。OpenGameArt 的页面根据该网站
+  [公开的源代码](https://github.com/OpenGameArt)仿制。尚未在真实网站上测试。
+- Google Play Protect 曾对本应用的第一个版本发出警告。从 2.0 版起，应用不再读取任何会话数据，这可能是当时的原因。是否仍会出现警告由
   Google 决定。
 - Android 将此类后台工作限制为每天六小时。之后请再次开始以继续。
-- 与 Freesound 和 BigSoundBank 无关联。每个声音适用其自身许可。
+- 与 Freesound、BigSoundBank 和 OpenGameArt 无关联。每个声音适用其自身许可。
 
 ## 隐私
 
-没有服务器，没有统计，没有广告。应用只与这两个网站通信。会话保留在内置浏览器中，应用不会读取。Android 备份已关闭。
+没有服务器，没有统计，没有广告。应用只与这三个网站通信。会话保留在内置浏览器中，应用不会读取。Android 备份已关闭。
 调试日志不含密码、Cookie 或令牌，但包含声音的名称和地址。
 
 ## 构建

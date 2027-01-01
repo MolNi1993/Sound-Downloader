@@ -93,7 +93,7 @@ class BrowserWebTest {
     }
 
     private fun engine(settings: Settings, store: ListStore, factor: Double = 0.001) = Engine(
-        context, settings, store, DebugLog(context, settings), listOf(web), Freesound(web, base), BigSoundBank(web, base), FolderStorage(folder.root), timeFactor = factor,
+        context, settings, store, DebugLog(context, settings), listOf(web), Freesound(web, base), BigSoundBank(web, base), OpenGameArt(web, base), FolderStorage(folder.root), timeFactor = factor,
     )
 
     private fun download(url: String, target: File = File(folder.root, "part"), onPage: suspend (Page) -> Downloaded = { error("page ${it.url}") }): ByteArray {
@@ -104,7 +104,7 @@ class BrowserWebTest {
     }
 
     @Test
-    fun wholeRunWithSignInAndBothSites() {
+    fun wholeRunWithSignInAndAllSites() {
         sites.realSignIn = true
         val freesound = Freesound(web, base)
         val bank = BigSoundBank(web, base)
@@ -121,12 +121,14 @@ class BrowserWebTest {
         val store = ListStore(context).apply { clear() }
         store.add(
             listOf("11", "12").map { SoundItem(Site.FREESOUND, it, "https://freesound.org/people/user$it/sounds/$it/", "Sound $it", "My list", "Bells", sizeBytes = 200_000) } +
-                listOf("0042", "7").map { SoundItem(Site.BIGSOUNDBANK, it.trimStart('0'), "https://bigsoundbank.com/s$it.html", "Bank $it", "My list", "Wood", sizeBytes = 200_000) },
+                listOf("0042", "7").map { SoundItem(Site.BIGSOUNDBANK, it.trimStart('0'), "https://bigsoundbank.com/s$it.html", "Bank $it", "My list", "Wood", sizeBytes = 200_000) } +
+                SoundItem(Site.OPENGAMEART, "owl-calls", "https://opengameart.org/content/owl-calls", "Owl calls (owl.zip)", "My list", "Owls", sizeBytes = 200_000),
         )
         val engine = engine(settings, store)
         background(120) { engine.start(scope).join() }
-        assertEquals(store.items.toString(), 2, engine.flow.value.done)
+        assertEquals(store.items.toString(), 3, engine.flow.value.done)
         assertArrayEquals(sites.audio("11"), File(folder.root, "My list/Bells/11__user11__sound.wav").readBytes())
+        assertArrayEquals(sites.audio("owl_0.zip"), File(folder.root, "My list/Owls/owl.zip").readBytes())
         assertEquals(setOf("7", "42"), sites.hearts.toSet())
 
         for (automatic in listOf(false, true)) {

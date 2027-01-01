@@ -5,15 +5,15 @@
 <h1 align="center">Sound Downloader</h1>
 
 <p align="center">
-  <b>Downloads every Freesound and BigSoundBank sound from a prepared list</b><br>
-  HTML lists · Two accounts · Background downloads · ZIP and credits
+  <b>Downloads every Freesound, BigSoundBank and OpenGameArt sound from a prepared list</b><br>
+  HTML lists · Three sources · Background downloads · ZIP and credits
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
-  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
-  <img alt="Internet: Freesound and BigSoundBank only" src="https://img.shields.io/badge/Internet-Freesound%20%26%20BigSoundBank%20only-lightgrey">
+  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
+  <img alt="Internet: Freesound, BigSoundBank and OpenGameArt only" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
 <p align="center">
@@ -27,9 +27,9 @@
 
 ---
 
-Sound Downloader reads an HTML page with links to sound effects on [Freesound](https://freesound.org) and
-[BigSoundBank](https://bigsoundbank.com), downloads every sound on it with your own accounts and sorts the
-files into folders. Handy when a film, a game or a podcast needs several dozen sounds from a prepared list.
+Sound Downloader reads an HTML page with links to sound effects on [Freesound](https://freesound.org),
+[BigSoundBank](https://bigsoundbank.com) and [OpenGameArt](https://opengameart.org), downloads every sound on it and
+sorts the files into folders. Freesound and BigSoundBank are used with your own accounts. Handy when a film, a game or a podcast needs several dozen sounds from a prepared list.
 
 **Download:** the APK is on the [Releases page](../../releases/latest). Requires Android 10 or later.
 
@@ -44,7 +44,8 @@ files into folders. Handy when a film, a game or a podcast needs several dozen s
 
 - **Reads lists.** Headings become categories. Descriptions, authors, sizes and licenses are shown next to
   each sound. Plain text and Markdown files with links work as well.
-- **Signs in to both sites.** Under *Settings > Accounts* you sign in on the page of the site itself. The app
+- **Signs in to Freesound and BigSoundBank;** OpenGameArt needs no account. Under *Settings > Accounts* you sign
+  in on the page of the site itself. The app
   reads neither your password nor the session: the downloads run in the built-in browser, too.
 - **Shows the progress:** percent, elapsed time, estimated remaining time, current sound.
 - **Works in the background** with a notification. An interrupted download is resumed, and the next start
@@ -66,18 +67,25 @@ files into folders. Handy when a film, a game or a podcast needs several dozen s
   <li><a href="https://freesound.org/people/USER/sounds/12345/">Rain on leaves</a>
       <small>steady rain · USER · 8.6 MB · CC0</small></li>
   <li><a href="https://bigsoundbank.com/s0123.html">Thunder</a></li>
+  <li><a href="https://opengameart.org/content/example-page">Owl calls (owls.zip)</a></li>
 </ul>
 ```
 
 Only the links are required. `<h1>` names the list, the nearest heading above a link is its category, and the
 `<small>` text is optional: note, author, size, license.
 
+A page of OpenGameArt can have several files. If the link names one of them, as above, the app loads only that
+file, otherwise all of them. ZIP files are saved as they are.
+
 Open the list with the button in the app, or share the file to Sound Downloader from another app.
 
-## How it treats the two sites
+## How it treats the three sites
 
 - **Freesound:** the app opens one sound page after another and uses its download button, with a pause of at
   least two seconds between sounds.
+- **OpenGameArt:** the app opens the page of a submission and loads its files. It keeps to the 10 seconds between
+  two requests that the site asks for ([robots.txt](https://opengameart.org/robots.txt)), so longer lists take a while.
+  The author’s own attribution notice goes into `Credits.txt`.
 - **BigSoundBank** asks scripts not to fetch its audio files one by one
   ([ai.txt](https://bigsoundbank.com/ai.txt)), offers “Download favorites” for many sounds and wants a person
   to start that download. So the app marks the sounds with the heart in your account and opens the page. You
@@ -96,18 +104,19 @@ menu. The app then sorts the files in the same way.
 
 ## Good to know
 
-- Both sites can change their pages at any time. A sound that no longer works shows the reason; the debug log
+- The sites can change their pages at any time. A sound that no longer works shows the reason; the debug log
   has the details.
-- Version 2.0 was tested with rebuilt copies of the pages of both sites: the built-in browser part with
-  Chromium, the rest in simulations and on an emulator. It has not been tested with real accounts yet.
-- Google Play Protect warned about the first version of this app. Version 2.0 no longer reads any session data,
+- Version 3.0 was tested with rebuilt copies of the pages of all three sites: the built-in browser part with
+  Chromium, the rest in simulations and on an emulator. The pages of OpenGameArt were rebuilt from the
+  [published source code](https://github.com/OpenGameArt) of the site. It has not been tested with the real sites yet.
+- Google Play Protect warned about the first version of this app. Since version 2.0 it no longer reads any session data,
   which may have been the reason. Whether a warning still appears depends on Google.
 - Android limits this kind of background work to six hours a day. After that, start again to continue.
-- Not connected to Freesound or BigSoundBank. The license of each sound applies.
+- Not connected to Freesound, BigSoundBank or OpenGameArt. The license of each sound applies.
 
 ## Privacy
 
-No server, no analytics, no advertising. The app only talks to the two sites. The session stays in the
+No server, no analytics, no advertising. The app only talks to the three sites. The session stays in the
 built-in browser; the app does not read it. Android backup is switched off. The debug log contains no passwords,
 cookies or tokens, but the names and addresses of the sounds.
 

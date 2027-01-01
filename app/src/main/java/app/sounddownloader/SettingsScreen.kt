@@ -125,7 +125,7 @@ private fun AccountSettings(site: Site, account: Account, actions: SettingsActio
         }
         if (account is Account.SignedIn) {
             OutlinedButton(onClick = { actions.signOut(site) }) { Text(stringResource(R.string.sign_out)) }
-        } else {
+        } else if (account != Account.NotNeeded) {
             Button(onClick = { actions.signIn(site) }) { Text(stringResource(R.string.sign_in)) }
         }
     }

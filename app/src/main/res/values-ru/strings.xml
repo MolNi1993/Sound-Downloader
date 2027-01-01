@@ -18,7 +18,7 @@
     <string name="start_download">Скачать (%1$d)</string>
     <string name="start_anyway">Начать без них</string>
     <string name="welcome_title">Откройте список и скачайте все звуки</string>
-    <string name="welcome_text">Выберите HTML-файл со ссылками на Freesound и BigSoundBank. Приложение скачает звуки и разложит их по папкам согласно рубрикам.</string>
+    <string name="welcome_text">Выберите HTML-файл со ссылками на Freesound, BigSoundBank и OpenGameArt. Приложение скачает звуки и разложит их по папкам согласно рубрикам.</string>
     <string name="accounts">Аккаунты</string>
     <string name="accounts_note">Пароль вводится на самом сайте. Приложение не читает ни пароль, ни данные сеанса; скачивание тоже идёт во встроенном браузере.</string>
     <string name="account_unknown">Ещё не проверено</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">Папка: %1$s</string>
     <string name="list_loaded">Загружено звуков: %1$d</string>
     <string name="list_loaded_partly">Загружено: %1$d. Уже в списке: %2$d. Ссылки на другие сайты: %3$d.</string>
-    <string name="list_nothing">В этом файле нет ссылок на Freesound или BigSoundBank</string>
+    <string name="list_nothing">В этом файле нет ссылок на Freesound, BigSoundBank или OpenGameArt</string>
     <string name="status_done">Скачано</string>
     <string name="status_failed">Ошибка</string>
     <string name="phase_idle">Готово к работе</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">Заголовки списка становятся именами папок.</string>
     <string name="downloads">Скачивание</string>
     <string name="pause_seconds">Пауза между звуками: %1$d с</string>
-    <string name="pause_text">Снижает нагрузку на Freesound.</string>
+    <string name="pause_text">Снижает нагрузку на Freesound. OpenGameArt просит выдерживать 10 секунд между запросами; приложение всегда это соблюдает.</string>
     <string name="bank_format">Формат файлов для BigSoundBank</string>
     <string name="remove_hearts">Прибирать избранное</string>
     <string name="remove_hearts_text">После скачивания приложение снимает поставленные им сердечки. Ваше избранное остаётся.</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">Продолжить</string>
     <string name="about">О приложении</string>
     <string name="about_version">%1$s, версия %2$s</string>
-    <string name="about_text">Не связано с Freesound и BigSoundBank. Для каждого звука действует его лицензия; автор, лицензия и источник указаны в Credits.txt в папке скачивания. Используются AndroidX (лицензия Apache 2.0) и jsoup (лицензия MIT).</string>
+    <string name="about_text">Не связано с Freesound, BigSoundBank и OpenGameArt. Для каждого звука действует его лицензия; автор, лицензия и источник указаны в Credits.txt в папке скачивания. Используются AndroidX (лицензия Apache 2.0) и jsoup (лицензия MIT).</string>
     <string name="credits_title">Источники для «%1$s»</string>
     <string name="credits_license">Лицензия:</string>
     <string name="notification_title">%1$s – %2$d из %3$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">Открыта страница входа %1$s</string>
     <string name="log_account">Аккаунт %1$s: %2$s</string>
     <string name="log_signed_out">Выполнен выход с %1$s</string>
-    <string name="log_run_start">Скачивание начато. Freesound: %1$d, BigSoundBank: %2$d, папка: %3$s</string>
+    <string name="log_run_start">Скачивание начато. Freesound: %1$d, BigSoundBank: %2$d, OpenGameArt: %3$d, папка: %4$s</string>
     <string name="log_run_end">Конец прохода: %1$s Готово: %2$d, с ошибкой: %3$d</string>
     <string name="log_item">Звук %1$d из %2$d: %3$s, %4$s</string>
     <string name="log_item_failed">Ошибка: %1$s. %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank: отмечено, ожидает страницы: %1$d</string>
     <string name="log_bank_open">BigSoundBank: открыта страница аккаунта, звуков: %1$d</string>
     <string name="log_bank_caught">BigSoundBank: скачивание запущено на странице, звуков: %1$d</string>
+    <string name="account_not_needed">Аккаунт не нужен</string>
+    <string name="check_hint">Если сайт просит подтверждение, подтвердите его здесь. Затем нажмите «Готово» и запустите скачивание снова.</string>
+    <string name="credits_notice">Примечание автора:</string>
 </resources>

@@ -41,6 +41,22 @@ class ListParserTest {
     }
 
     @Test
+    fun readsLinksToOpenGameArt() {
+        val page = """<h1>Sounds</h1><h2>3. OpenGameArt</h2><p>No account.</p><h3>Owls</h3><ul>
+            <li><label><input type="checkbox"><span><a href="https://opengameart.org/content/Owl-calls">Owl calls (owl.zip)</a><small>calls at night, a tiny ZIP · Museum &amp; Park, uploaded by tester_d · 115 KB · CC0</small></span></label></li>
+            <li><a href="http://www.opengameart.org/node/4711?page=1#comments">Older page</a></li><li><a href="https://lpc.opengameart.org/content/steps-2">Steps</a></li>
+            <li><a href="https://opengameart.org/content/owl-calls">again</a></li><li><a href="https://opengameart.org/users/tester-d">a person</a></li></ul>"""
+        val list = ListParser.parse(page.toByteArray(), "list.html")
+        assertEquals(listOf("owl-calls", "4711", "steps-2"), list.items.map { it.id })
+        assertEquals(1, list.ignored)
+        val owl = list.items.first()
+        assertEquals(SoundItem(Site.OPENGAMEART, "owl-calls", "https://opengameart.org/content/Owl-calls", "Owl calls (owl.zip)", "Sounds", "Owls", "calls at night, a tiny ZIP", "Museum & Park, uploaded by tester_d", "CC0", sizeBytes = 115_000), owl)
+        assertEquals("https://opengameart.org/node/4711", list.items[1].url)
+        val text = ListParser.parse("See https://opengameart.org/content/owl-calls.".toByteArray(), "list.txt")
+        assertEquals(listOf("owl-calls"), text.items.map { it.id })
+    }
+
+    @Test
     fun readsPlainText() {
         val text = "# My sounds\n## Water\nhttps://freesound.org/people/tester_a/sounds/77/\n" +
             "- [Lake](https://bigsoundbank.com/lake-s0500.html)\nhttps://example.org/x"

@@ -18,7 +18,7 @@
     <string name="start_download">تنزيل (%1$d)</string>
     <string name="start_anyway">البدء بدونها</string>
     <string name="welcome_title">افتح قائمة واحصل على كل الأصوات</string>
-    <string name="welcome_text">اختر ملف HTML يحتوي على روابط إلى Freesound وBigSoundBank. ينزّل التطبيق الأصوات ويرتبها في مجلدات حسب الفئة.</string>
+    <string name="welcome_text">اختر ملف HTML يحتوي على روابط إلى Freesound وBigSoundBank وOpenGameArt. ينزّل التطبيق الأصوات ويرتبها في مجلدات حسب الفئة.</string>
     <string name="accounts">الحسابات</string>
     <string name="accounts_note">تُدخل كلمة المرور في الموقع نفسه. لا يقرأ التطبيق كلمة المرور ولا الجلسة؛ والتنزيلات أيضًا تجري في المتصفح المدمج.</string>
     <string name="account_unknown">لم يُتحقق منه بعد</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">مكان الحفظ: %1$s</string>
     <string name="list_loaded">الأصوات المحمّلة: %1$d</string>
     <string name="list_loaded_partly">المحمّل: %1$d. موجود مسبقًا: %2$d. روابط مواقع أخرى: %3$d.</string>
-    <string name="list_nothing">لا توجد في هذا الملف روابط إلى Freesound أو BigSoundBank</string>
+    <string name="list_nothing">لا توجد في هذا الملف روابط إلى Freesound أو BigSoundBank أو OpenGameArt</string>
     <string name="status_done">تم التنزيل</string>
     <string name="status_failed">فشل</string>
     <string name="phase_idle">جاهز</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">تصبح عناوين القائمة أسماء للمجلدات.</string>
     <string name="downloads">التنزيل</string>
     <string name="pause_seconds">توقف بين صوتين: %1$d ث</string>
-    <string name="pause_text">يخفف الحمل عن خوادم Freesound.</string>
+    <string name="pause_text">يخفف الحمل عن خوادم Freesound. يطلب OpenGameArt مهلة 10 ثوانٍ بين كل طلبين، ويلتزم بها التطبيق هناك دائمًا.</string>
     <string name="bank_format">صيغة ملفات BigSoundBank</string>
     <string name="remove_hearts">ترتيب المفضلة</string>
     <string name="remove_hearts_text">بعد التنزيل يزيل التطبيق القلوب التي أضافها. تبقى مفضلاتك أنت.</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">متابعة</string>
     <string name="about">حول التطبيق</string>
     <string name="about_version">%1$s، الإصدار %2$s</string>
-    <string name="about_text">لا صلة للتطبيق بـ Freesound أو BigSoundBank. لكل صوت ترخيصه؛ ويرد المؤلف والترخيص والمصدر في ملف Credits.txt داخل مجلد التنزيل. يستخدم AndroidX (ترخيص Apache 2.0) وjsoup (ترخيص MIT).</string>
+    <string name="about_text">لا صلة للتطبيق بـ Freesound أو BigSoundBank أو OpenGameArt. لكل صوت ترخيصه؛ ويرد المؤلف والترخيص والمصدر في ملف Credits.txt داخل مجلد التنزيل. يستخدم AndroidX (ترخيص Apache 2.0) وjsoup (ترخيص MIT).</string>
     <string name="credits_title">مصادر «%1$s»</string>
     <string name="credits_license">الترخيص:</string>
     <string name="notification_title">%1$s – %2$d من %3$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">فُتحت صفحة تسجيل الدخول إلى %1$s</string>
     <string name="log_account">الحساب %1$s: %2$s</string>
     <string name="log_signed_out">سُجّل الخروج من %1$s</string>
-    <string name="log_run_start">بدأ التنزيل. Freesound: %1$d، BigSoundBank: %2$d، المجلد: %3$s</string>
+    <string name="log_run_start">بدأ التنزيل. Freesound: %1$d، BigSoundBank: %2$d، OpenGameArt: %3$d، المجلد: %4$s</string>
     <string name="log_run_end">انتهت العملية: %1$s المكتمل: %2$d، الفاشل: %3$d</string>
     <string name="log_item">الصوت %1$d من %2$d: %3$s، %4$s</string>
     <string name="log_item_failed">فشل: %1$s. %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank: مُعلَّمة وبانتظار الصفحة: %1$d</string>
     <string name="log_bank_open">BigSoundBank: فُتحت صفحة الحساب، الأصوات: %1$d</string>
     <string name="log_bank_caught">BigSoundBank: بدأ التنزيل في الصفحة، الأصوات: %1$d</string>
+    <string name="account_not_needed">لا حاجة إلى حساب</string>
+    <string name="check_hint">إذا طلب الموقع تأكيدًا فأكّده هنا، ثم اضغط «تم» وابدأ التنزيل من جديد.</string>
+    <string name="credits_notice">ملاحظة المؤلف:</string>
 </resources>

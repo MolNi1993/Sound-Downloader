@@ -30,11 +30,12 @@ class Graph(
     private val webs = homes.mapValues { (_, home) -> access?.invoke(home) ?: BrowserWeb(context, home, { userAgent }, scope) }
     private val freesound = Freesound(webs.getValue(Site.FREESOUND), homes.getValue(Site.FREESOUND))
     private val bank = BigSoundBank(webs.getValue(Site.BIGSOUNDBANK), homes.getValue(Site.BIGSOUNDBANK))
+    private val gameArt = OpenGameArt(webs.getValue(Site.OPENGAMEART), homes.getValue(Site.OPENGAMEART))
     val storage: Storage = DeviceStorage(context, settings)
     val accounts = Accounts(scope, freesound, bank, log, homes)
     /** The page of BigSoundBank while it is open or still handing over a file. */
     @Volatile var bankPage: BankPage? = null
-    val engine = Engine(context, settings, store, log, webs.values.toList(), freesound, bank, storage)
+    val engine = Engine(context, settings, store, log, webs.values.toList(), freesound, bank, gameArt, storage)
 }
 
 class SoundApp : Application() {

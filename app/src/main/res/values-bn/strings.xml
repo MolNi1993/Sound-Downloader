@@ -18,7 +18,7 @@
     <string name="start_download">ডাউনলোড করুন (%1$d)</string>
     <string name="start_anyway">এগুলো ছাড়া শুরু করুন</string>
     <string name="welcome_title">তালিকা খুলুন, সব শব্দ নামান</string>
-    <string name="welcome_text">Freesound ও BigSoundBank-এর লিংকসহ একটি HTML ফাইল বেছে নিন। অ্যাপটি শব্দগুলো নামিয়ে বিভাগ অনুযায়ী ফোল্ডারে সাজায়।</string>
+    <string name="welcome_text">Freesound, BigSoundBank ও OpenGameArt-এর লিংকসহ একটি HTML ফাইল বেছে নিন। অ্যাপটি শব্দগুলো নামিয়ে বিভাগ অনুযায়ী ফোল্ডারে সাজায়।</string>
     <string name="accounts">অ্যাকাউন্ট</string>
     <string name="accounts_note">পাসওয়ার্ড আপনি ওয়েবসাইটেই দেন। অ্যাপ পাসওয়ার্ড বা সেশন কোনোটাই পড়ে না; ডাউনলোডও অ্যাপের ব্রাউজারেই চলে।</string>
     <string name="account_unknown">এখনও যাচাই হয়নি</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">সংরক্ষণের জায়গা: %1$s</string>
     <string name="list_loaded">লোড হওয়া শব্দ: %1$d</string>
     <string name="list_loaded_partly">লোড: %1$d। আগেই তালিকায়: %2$d। অন্য সাইটের লিংক: %3$d।</string>
-    <string name="list_nothing">এই ফাইলে Freesound বা BigSoundBank-এর কোনো লিংক নেই</string>
+    <string name="list_nothing">এই ফাইলে Freesound, BigSoundBank বা OpenGameArt-এর কোনো লিংক নেই</string>
     <string name="status_done">নামানো হয়েছে</string>
     <string name="status_failed">ব্যর্থ</string>
     <string name="phase_idle">প্রস্তুত</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">তালিকার শিরোনামগুলো ফোল্ডারের নাম হয়।</string>
     <string name="downloads">ডাউনলোড</string>
     <string name="pause_seconds">দুটি শব্দের মাঝে বিরতি: %1$d সেকেন্ড</string>
-    <string name="pause_text">Freesound সার্ভারের চাপ কম রাখে।</string>
+    <string name="pause_text">Freesound সার্ভারের চাপ কম রাখে। OpenGameArt দুটি অনুরোধের মাঝে 10 সেকেন্ড চায়; অ্যাপ সেখানে সব সময় তা মেনে চলে।</string>
     <string name="bank_format">BigSoundBank-এর ফাইল ফরম্যাট</string>
     <string name="remove_hearts">পছন্দের তালিকা গুছান</string>
     <string name="remove_hearts_text">ডাউনলোডের পর অ্যাপ নিজের দেওয়া হার্টগুলো সরায়। আপনার নিজের পছন্দগুলো থাকে।</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">চালিয়ে যান</string>
     <string name="about">অ্যাপ সম্পর্কে</string>
     <string name="about_version">%1$s, সংস্করণ %2$s</string>
-    <string name="about_text">Freesound বা BigSoundBank-এর সঙ্গে সম্পর্ক নেই। প্রতিটি শব্দের নিজস্ব লাইসেন্স প্রযোজ্য; লেখক, লাইসেন্স ও উৎস ডাউনলোড ফোল্ডারের Credits.txt-এ আছে। AndroidX (Apache License 2.0) এবং jsoup (MIT License) ব্যবহৃত।</string>
+    <string name="about_text">Freesound, BigSoundBank বা OpenGameArt-এর সঙ্গে সম্পর্ক নেই। প্রতিটি শব্দের নিজস্ব লাইসেন্স প্রযোজ্য; লেখক, লাইসেন্স ও উৎস ডাউনলোড ফোল্ডারের Credits.txt-এ আছে। AndroidX (Apache License 2.0) এবং jsoup (MIT License) ব্যবহৃত।</string>
     <string name="credits_title">“%1$s”-এর উৎস</string>
     <string name="credits_license">লাইসেন্স:</string>
     <string name="notification_title">%1$s – %3$d-এর মধ্যে %2$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">%1$s-এর সাইন ইন পাতা খোলা হয়েছে</string>
     <string name="log_account">অ্যাকাউন্ট %1$s: %2$s</string>
     <string name="log_signed_out">%1$s থেকে সাইন আউট</string>
-    <string name="log_run_start">ডাউনলোড শুরু। Freesound: %1$d, BigSoundBank: %2$d, ফোল্ডার: %3$s</string>
+    <string name="log_run_start">ডাউনলোড শুরু। Freesound: %1$d, BigSoundBank: %2$d, OpenGameArt: %3$d, ফোল্ডার: %4$s</string>
     <string name="log_run_end">কাজ শেষ: %1$s সম্পন্ন: %2$d, ব্যর্থ: %3$d</string>
     <string name="log_item">শব্দ %2$d-এর মধ্যে %1$d: %3$s, %4$s</string>
     <string name="log_item_failed">ব্যর্থ: %1$s। %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank: চিহ্নিত, পাতার অপেক্ষায়: %1$d</string>
     <string name="log_bank_open">BigSoundBank: অ্যাকাউন্ট পাতা খোলা হয়েছে, শব্দ: %1$d</string>
     <string name="log_bank_caught">BigSoundBank: পাতায় ডাউনলোড শুরু, শব্দ: %1$d</string>
+    <string name="account_not_needed">অ্যাকাউন্ট লাগে না</string>
+    <string name="check_hint">ওয়েবসাইট নিশ্চিতকরণ চাইলে এখানেই নিশ্চিত করুন। এরপর “সম্পন্ন” চাপুন এবং আবার ডাউনলোড শুরু করুন।</string>
+    <string name="credits_notice">লেখকের নোট:</string>
 </resources>

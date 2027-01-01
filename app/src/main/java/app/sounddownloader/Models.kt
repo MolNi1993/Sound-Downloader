@@ -3,9 +3,17 @@ package app.sounddownloader
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class Site(val label: String, val home: String, val loginPath: String) {
+enum class Site(
+    val label: String,
+    val home: String,
+    /** The sign-in page, or null if downloads need no account. */
+    val loginPath: String?,
+    /** Shortest time between two requests, where the site asks for one ("Crawl-delay" in robots.txt). */
+    val restSeconds: Int = 0,
+) {
     FREESOUND("Freesound", "https://freesound.org", "/home/login/"),
     BIGSOUNDBANK("BigSoundBank", "https://bigsoundbank.com", "/account/"),
+    OPENGAMEART("OpenGameArt", "https://opengameart.org", null, restSeconds = 10),
 }
 
 enum class Status { WAITING, RUNNING, DONE, FAILED }
@@ -36,7 +44,7 @@ enum class Problem {
 
 data class SoundItem(
     val site: Site,
-    /** Number of the sound without leading zeros. */
+    /** Number of the sound without leading zeros; OpenGameArt: the last part of the address. */
     val id: String,
     val url: String,
     val title: String,
@@ -50,9 +58,10 @@ data class SoundItem(
     val selected: Boolean = true,
     val status: Status = Status.WAITING,
     val problem: Problem = Problem.NONE,
-    val savedUri: String = "",
-    val savedName: String = "",
-    val savedBytes: Long = 0,
+    /** The saved files; a page of OpenGameArt can have several. */
+    val saved: List<Saved> = emptyList(),
+    /** How the author wants to be named, in the author's own words. */
+    val notice: String = "",
     /** BigSoundBank only: number of the sound if it is a favorite now, as the site writes it. */
     val heart: String = "",
     /** Whether the app has set that heart and may remove it again. */
@@ -62,13 +71,15 @@ data class SoundItem(
     val waitsForPage: Boolean get() = site == Site.BIGSOUNDBANK && heart.isNotEmpty() && selected && status != Status.DONE
 
     val key: String get() = "${site.name}:$id"
+    val savedBytes: Long get() = saved.sumOf { it.bytes }
 
     fun toJson(): JSONObject = JSONObject()
         .put("site", site.name).put("id", id).put("url", url).put("title", title).put("list", list)
         .put("category", category).put("note", note).put("author", author).put("license", license)
         .put("licenseUrl", licenseUrl)
         .put("size", sizeBytes).put("selected", selected).put("status", status.name).put("problem", problem.name)
-        .put("savedUri", savedUri).put("savedName", savedName).put("savedBytes", savedBytes)
+        .put("saved", JSONArray().also { a -> saved.forEach { a.put(JSONObject().put("uri", it.uri).put("name", it.name).put("bytes", it.bytes)) } })
+        .put("notice", notice)
         .put("heart", heart).put("heartByApp", heartByApp)
 
     companion object {
@@ -88,12 +99,19 @@ data class SoundItem(
             // A run that was cut off leaves "running" behind; those sounds are simply still to do.
             status = Status.valueOf(o.optString("status", "WAITING")).let { if (it == Status.RUNNING) Status.WAITING else it },
             problem = runCatching { Problem.valueOf(o.optString("problem", "NONE")) }.getOrDefault(Problem.NONE),
-            savedUri = o.optString("savedUri"),
-            savedName = o.optString("savedName"),
-            savedBytes = o.optLong("savedBytes"),
+            saved = savedFrom(o),
+            notice = o.optString("notice"),
             heart = o.optString("heart"),
             heartByApp = o.optBoolean("heartByApp"),
         )
+
+        private fun savedFrom(o: JSONObject): List<Saved> {
+            val files = o.optJSONArray("saved")
+            if (files != null) return (0 until files.length()).map { i -> files.getJSONObject(i).let { Saved(it.getString("uri"), it.getString("name"), it.getLong("bytes")) } }
+            // Lists from version 2 and earlier know one file per sound.
+            val uri = o.optString("savedUri").ifEmpty { return emptyList() }
+            return listOf(Saved(uri, o.optString("savedName"), o.optLong("savedBytes")))
+        }
     }
 }
 

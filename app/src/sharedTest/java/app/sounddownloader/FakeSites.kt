@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** Copies of both sites, reduced to the parts the app relies on. All names are invented. */
+/** Copies of the sites, reduced to the parts the app relies on. All names are invented. */
 class FakeSites : Dispatcher() {
     val requests = CopyOnWriteArrayList<String>()
     val hearts = linkedSetOf("7") // a favorite the user already had
@@ -34,6 +34,15 @@ class FakeSites : Dispatcher() {
     @Volatile var busyOnce = false
     @Volatile var zipNames: (String) -> String = { "$it-sound.wav" }
     val rangeRequests = CopyOnWriteArrayList<String>()
+
+    /** Files of every OpenGameArt page: name on the server and name that the site shows. */
+    @Volatile var artFiles = listOf("owl_0.zip" to "owl.zip")
+    /** Start of the addresses of those files. */
+    @Volatile var artServer = "https://opengameart.org"
+    @Volatile var artBroken = ""
+    /** With this on, OpenGameArt first wants to see a person. */
+    @Volatile var artCheck = false
+    val artTimes = CopyOnWriteArrayList<Long>()
 
     fun audio(id: String) = ByteArray(audioSize) { (it * 31 + it / 251 + id.hashCode()).toByte() }
 
@@ -75,6 +84,7 @@ class FakeSites : Dispatcher() {
                    <a class="btn" href="$path""" + "download/${sound.groupValues[2]}__${sound.groupValues[1]}__sound.wav\">Download</a>",
             )
             sound != null -> audioAnswer(sound.groupValues[2], request)
+            path.startsWith("/content/") || path.startsWith("/node/") || path.startsWith("/sites/default/files/") -> gameArt(path, request)
             path == "/account/" -> html(if (bankIn) accountPage() else """<form id="form-connexion"><input type="password" autocomplete="current-password"></form>""")
             path == "/modules/favoris_api.php" -> toggle(request)
             path == "/download.php" -> bankDownload(request)
@@ -107,6 +117,37 @@ class FakeSites : Dispatcher() {
         }
         if (slow) builder.throttleBody(100_000, 200, java.util.concurrent.TimeUnit.MILLISECONDS)
         return builder.setHeader("Content-Disposition", "attachment").body(Buffer().write(data)).build()
+    }
+
+    private fun gameArt(path: String, request: RecordedRequest): MockResponse {
+        artTimes += System.currentTimeMillis()
+        if (artCheck) return html("""<title>Making sure you're not a bot!</title><script id="anubis_challenge" type="application/json">{}</script>""")
+        val name = path.substringAfterLast('/')
+        return when {
+            name == "gone" -> MockResponse.Builder().code(404).build()
+            !path.startsWith("/sites/") -> html(artPage(name))
+            name == artBroken -> MockResponse.Builder().code(500).build()
+            else -> {
+                check(request.headers["Referer"].let { it == null || "/content/" in it || "/node/" in it }) { "unexpected referer" }
+                // A plain file server: no Content-Disposition, only the type.
+                MockResponse.Builder().setHeader("Content-Type", "application/octet-stream").body(Buffer().write(audio(name))).build()
+            }
+        }
+    }
+
+    /** Built like the output of the site's own modules, see github.com/OpenGameArt/OGA2-Modules. */
+    private fun artPage(name: String): String {
+        fun field(css: String, label: String, content: String) = """<div class="field field-name-$css field-label-above"><div class="field-label">$label:&nbsp;</div><div class="field-items"><div class="field-item even">$content</div></div></div>"""
+        fun link(number: Int, server: String, shown: String) = """<span class="file"><img class="file-icon" alt="" title="application/zip" src="/modules/file/icons/package-x-generic.png" />
+            <a href="$artServer/sites/default/files/$server" type="application/zip; length=$audioSize" data-fid="$number" target="_blank" download="$shown">$shown</a> 200 Kb <span class="dlcount">[<span class="dlcount-number" id="dlcount-$number">9</span> download(s)]</span></span>"""
+        return """<html><head><title>$name | OpenGameArt.org</title></head><body><form id="user-login-form" action="/content/$name"><input type="password" name="pass"></form>
+            <div class="field field-name-title"><div class="field-items"><div class="field-item even" property="dc:title"><h2>$name</h2></div></div></div>
+            ${field("author-submitter", "Author", """<span class='username'><a href="/users/tester-d">tester_d</a></span>""")}
+            ${field("field-art-licenses", "License(s)", """<div class='license-icon'><a href='http://creativecommons.org/licenses/by/3.0/' target='_blank'><img src='/by.png' alt='' title=''><div class='license-name'>CC-BY 3.0</div></a></div>""")}
+            ${field("field-art-preview", "Preview", """<a href="$artServer/sites/default/files/audio_preview/$name.ogg">play</a>""")}
+            ${field("field-art-attribution", "Copyright/Attribution Notice", "Please name the test forest.")}
+            ${field("field-art-files", "File(s)", artFiles.mapIndexed { i, (server, shown) -> link(i + 1, server, shown) }.joinToString("</div><div class=\"field-item odd\">"))}
+            <div id="comments"><div class="comment">${link(99, "remix.zip", "remix.zip")}</div></div></body></html>"""
     }
 
     private fun heartPage(number: String): String {

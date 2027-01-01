@@ -64,6 +64,7 @@ class Engine(
     private val webs: List<Web>,
     private val freesound: Freesound,
     private val bank: BigSoundBank,
+    private val gameArt: OpenGameArt,
     private val storage: Storage,
     private val clock: () -> Long = System::currentTimeMillis,
     /** Lets tests run without real waiting. */
@@ -161,14 +162,15 @@ class Engine(
     private suspend fun downloadAll() {
         val todo = store.items.filter { it.selected && it.status != Status.DONE }
         store.updateAll { if (it.selected && it.status == Status.FAILED) it.copy(status = Status.WAITING, problem = Problem.NONE) else it }
-        val single = todo.filter { it.site == Site.FREESOUND }
+        val freesoundItems = todo.filter { it.site == Site.FREESOUND }
+        val gameArtItems = todo.filter { it.site == Site.OPENGAMEART }
         val bankItems = todo.filter { it.site == Site.BIGSOUNDBANK }
         temp.mkdirs()
         temp.listFiles().orEmpty().filter { it.lastModified() < clock() - 7 * 24 * 3600_000L }.forEach { it.delete() }
 
         meter = ProgressMeter(todo.map { ProgressMeter.Part(it.key, it.sizeBytes) }, clock)
         state.update { it.copy(total = todo.size) }
-        log.i(R.string.log_run_start, single.size, bankItems.size, storage.describe())
+        log.i(R.string.log_run_start, freesoundItems.size, bankItems.size, gameArtItems.size, storage.describe())
 
         val needed = todo.sumOf { it.sizeBytes }
         if (context.cacheDir.usableSpace in 1 until needed + SPARE_BYTES) {
@@ -177,7 +179,8 @@ class Engine(
         }
 
         try {
-            siteRun(single) { runFreesound(single) }
+            siteRun(freesoundItems) { runPages(freesound, freesoundItems) }
+            siteRun(gameArtItems) { runPages(gameArt, gameArtItems) }
             siteRun(bankItems) { markForBank(bankItems) }
         } finally {
             // Also after a stop: whatever has been saved gets its credits.
@@ -197,10 +200,10 @@ class Engine(
         }
     }
 
-    private suspend fun runFreesound(items: List<SoundItem>) {
-        var refusedInARow = 0
+    private suspend fun runPages(pages: SoundPages, items: List<SoundItem>) {
+        var failedInARow = 0
         items.forEachIndexed { index, item ->
-            if (index > 0) {
+            if (index > 0 && item.site.restSeconds == 0) {
                 phase(Phase.PAUSE)
                 pause(settings.value.pauseSeconds * 1000L)
             }
@@ -208,28 +211,49 @@ class Engine(
             store.update(item.key) { it.copy(status = Status.RUNNING, problem = Problem.NONE) }
             log.i(R.string.log_item, index + 1, items.size, item.title, item.url)
             try {
-                val page = retrying { freesound.open(item) }
+                val page = retrying(item.site) { pages.open(item) }
                 phase(Phase.DOWNLOAD)
-                val part = File(temp, "freesound-${item.id}")
-                val result = retrying { freesound.download(page, item, part) { done, total -> meter?.transfer(item.key, done, total ?: page.sizeBytes) } }
-                val name = freeName(item, result.fileName ?: page.fileName)
-                val saved = withContext(Dispatchers.IO) { storage.save(foldersOf(item), name, part, others(item)) }
-                part.delete()
-                log.i(R.string.log_saved, saved.name, saved.bytes)
+                val files = load(pages, page, item)
+                // Only now, when everything is there, so that a sound never counts as saved by halves.
+                val saved = ArrayList<Saved>()
+                for ((name, part) in files) {
+                    saved += withContext(Dispatchers.IO) { storage.save(foldersOf(item), freeName(item, name, saved), part, others(item) + saved.map { it.uri }) }
+                    part.delete()
+                    log.i(R.string.log_saved, saved.last().name, saved.last().bytes)
+                }
                 store.update(item.key) {
                     it.copy(
-                        status = Status.DONE, savedUri = saved.uri, savedName = saved.name, savedBytes = saved.bytes,
-                        author = page.author.ifEmpty { it.author },
+                        status = Status.DONE, saved = saved, notice = page.notice, author = page.author.ifEmpty { it.author },
                         license = page.license.ifEmpty { it.license }, licenseUrl = page.licenseUrl.ifEmpty { it.licenseUrl },
                     )
                 }
                 state.update { it.copy(done = it.done + 1) }
-                refusedInARow = 0
+                failedInARow = 0
             } catch (e: SiteException) {
-                handle(item, e, ++refusedInARow)
+                handle(item, e, ++failedInARow)
             }
             meter?.finish(item.key)
             tick()
+        }
+    }
+
+    /** Loads the files of a page one after the other; returns their names and where they are for now. */
+    private suspend fun load(pages: SoundPages, page: SoundPage, item: SoundItem): List<Pair<String, File>> {
+        var before = 0L
+        return page.files.mapIndexed { index, file ->
+            val part = File(temp, "${item.site.name.lowercase()}-${item.id}-${Integer.toHexString(file.url.hashCode())}")
+            val ready = File(part.path + ".ready")
+            var name: String? = null
+            // A complete file can be left from a run that was stopped before the last file of the page.
+            if (!ready.isFile) {
+                val after = page.files.drop(index + 1).sumOf { it.bytes }
+                name = retrying(item.site) {
+                    pages.download(file, item, part) { done, total -> meter?.transfer(item.key, before + done, before + (total ?: file.bytes) + after) }
+                }.fileName
+                if (!part.renameTo(ready)) throw SiteException(Problem.STORAGE, "cannot rename ${part.name}")
+            }
+            before += maxOf(file.bytes, ready.length())
+            (name ?: file.name) to ready
         }
     }
 
@@ -264,7 +288,7 @@ class Engine(
                 phase(Phase.HEARTS, item.title)
                 store.update(item.key) { it.copy(status = Status.RUNNING, problem = Problem.NONE) }
                 try {
-                    val heart = retrying { bank.heart(item) }
+                    val heart = retrying(item.site) { bank.heart(item) }
                     if (!heart.active) {
                         if (!bank.press(heart)) throw SiteException(Problem.LAYOUT, "heart stays empty")
                         log.i(R.string.log_heart_added, item.title)
@@ -378,7 +402,7 @@ class Engine(
         log.i(R.string.log_saved, saved.name, saved.bytes)
         store.update(item.key) {
             it.copy(
-                status = Status.DONE, problem = Problem.NONE, savedUri = saved.uri, savedName = saved.name, savedBytes = saved.bytes,
+                status = Status.DONE, problem = Problem.NONE, saved = listOf(saved),
             )
         }
         state.update { it.copy(done = it.done + 1) }
@@ -413,13 +437,14 @@ class Engine(
         listOfNotNull(cleanName(item.list), item.category.takeIf { settings.value.categoryFolders && it.isNotBlank() }?.let { cleanName(it) })
 
     private fun others(item: SoundItem): Set<String> =
-        store.items.filter { it.key != item.key && it.status == Status.DONE }.mapTo(HashSet()) { it.savedUri }
+        store.items.filter { it.key != item.key && it.status == Status.DONE }.flatMapTo(HashSet()) { item -> item.saved.map { it.uri } }
 
     /** Two different sounds must never overwrite each other. */
-    private fun freeName(item: SoundItem, wanted: String): String {
-        val name = cleanName(wanted, "${item.site.label}-${item.id}")
+    private fun freeName(item: SoundItem, wanted: String, own: List<Saved> = emptyList()): String {
+        var name = cleanName(wanted, "${item.site.label}-${item.id}")
+        if (own.any { it.name.equals(name, true) }) name = "${own.size + 1}_$name"
         val taken = store.items.any {
-            it.key != item.key && it.status == Status.DONE && it.savedName.equals(name, true) && foldersOf(it) == foldersOf(item)
+            it.key != item.key && it.status == Status.DONE && it.saved.any { file -> file.name.equals(name, true) } && foldersOf(it) == foldersOf(item)
         }
         return if (taken) "${item.id}_$name" else name
     }
@@ -430,13 +455,14 @@ class Engine(
         val c = texts()
         append('\uFEFF').append(c.getString(R.string.credits_title, items.first().list)).append("\r\n\r\n")
         items.forEach { item ->
-            append(item.savedName).append("\r\n  „").append(item.title).append('“')
+            append(item.saved.joinToString("\r\n") { it.name }).append("\r\n  „").append(item.title).append('“')
             if (item.author.isNotEmpty()) append(" – ").append(item.author)
             append(" (").append(item.site.label).append(")\r\n")
             if (item.license.isNotEmpty() || item.licenseUrl.isNotEmpty()) {
                 append("  ").append(c.getString(R.string.credits_license)).append(' ')
                 append(listOf(item.license, item.licenseUrl).filter { it.isNotEmpty() }.joinToString(" – ")).append("\r\n")
             }
+            if (item.notice.isNotEmpty()) append("  ").append(c.getString(R.string.credits_notice)).append(' ').append(item.notice).append("\r\n")
             append("  ").append(item.url).append("\r\n\r\n")
         }
     }
@@ -468,33 +494,36 @@ class Engine(
                     for ((list, sounds) in lists) {
                         val top = if (lists.size > 1) cleanName(list) + "/" else ""
                         for (item in sounds) {
-                            coroutine.ensureActive()
-                            state.update { it.copy(title = item.savedName) }
-                            val input = try {
-                                storage.open(item.savedUri)
-                            } catch (e: Exception) {
-                                // Moved or deleted by the user since the download.
-                                log.i(R.string.log_zip_missing, item.savedName)
-                                state.update { it.copy(failed = it.failed + 1) }
-                                m.finish(item.key)
-                                continue
-                            }
-                            input.use {
-                                zip.putNextEntry(ZipEntry(top + foldersOf(item).drop(1).joinToString("") { f -> "$f/" } + item.savedName))
-                                val buffer = ByteArray(256 * 1024)
-                                var done = 0L
-                                while (true) {
-                                    coroutine.ensureActive()
-                                    val n = it.read(buffer)
-                                    if (n < 0) break
-                                    zip.write(buffer, 0, n)
-                                    done += n
-                                    m.transfer(item.key, done, item.savedBytes)
+                            val folder = top + foldersOf(item).drop(1).joinToString("") { "$it/" }
+                            var before = 0L
+                            var missing = false
+                            for (file in item.saved) {
+                                coroutine.ensureActive()
+                                state.update { it.copy(title = file.name) }
+                                val input = try {
+                                    storage.open(file.uri)
+                                } catch (e: Exception) {
+                                    // Moved or deleted by the user since the download.
+                                    log.i(R.string.log_zip_missing, file.name)
+                                    missing = true
+                                    continue
                                 }
-                                zip.closeEntry()
+                                input.use {
+                                    zip.putNextEntry(ZipEntry(folder + file.name))
+                                    val buffer = ByteArray(256 * 1024)
+                                    while (true) {
+                                        coroutine.ensureActive()
+                                        val n = it.read(buffer)
+                                        if (n < 0) break
+                                        zip.write(buffer, 0, n)
+                                        before += n
+                                        m.transfer(item.key, before, item.savedBytes)
+                                    }
+                                    zip.closeEntry()
+                                }
                             }
                             m.finish(item.key)
-                            state.update { it.copy(done = it.done + 1) }
+                            state.update { if (missing) it.copy(failed = it.failed + 1) else it.copy(done = it.done + 1) }
                         }
                         zip.putNextEntry(ZipEntry(top + CREDITS))
                         zip.write(creditsText(sounds).toByteArray())
@@ -511,12 +540,29 @@ class Engine(
 
     private suspend fun pause(ms: Long) = delay((ms * timeFactor).toLong())
 
+    private val quietUntil = HashMap<Site, Long>()
+
+    /** Waits before a request if the site asks for a minimum time between two of them. */
+    private suspend fun rest(site: Site) {
+        if (site.restSeconds == 0) return
+        val length = site.restSeconds * 1000L
+        val wait = ((quietUntil[site] ?: 0L) - clock()).coerceAtMost(length)
+        if (wait > 0) {
+            val before = state.value.phase
+            phase(Phase.PAUSE)
+            pause(wait)
+            phase(before)
+        }
+        quietUntil[site] = clock() + length
+    }
+
     /** Repeats a step after a disturbance: short waits for the network, longer ones if the site asks for it. */
-    private suspend fun <T> retrying(block: suspend () -> T): T {
+    private suspend fun <T> retrying(site: Site, block: suspend () -> T): T {
         var attempt = 0
         val before = state.value.phase
         while (true) {
             try {
+                rest(site)
                 return block()
             } catch (e: SiteException) {
                 attempt++

@@ -18,7 +18,7 @@
     <string name="start_download">Download (%1$d)</string>
     <string name="start_anyway">Start without them</string>
     <string name="welcome_title">Open a list, get every sound</string>
-    <string name="welcome_text">Choose an HTML file with links to Freesound and BigSoundBank. The app downloads the sounds and sorts them into folders by category.</string>
+    <string name="welcome_text">Choose an HTML file with links to Freesound, BigSoundBank and OpenGameArt. The app downloads the sounds and sorts them into folders by category.</string>
     <string name="accounts">Accounts</string>
     <string name="accounts_note">You enter your password on the website itself. The app reads neither the password nor the session; the downloads run in the built-in browser, too.</string>
     <string name="account_unknown">Not checked yet</string>
@@ -43,7 +43,7 @@
     <string name="target_folder">Saved in: %1$s</string>
     <string name="list_loaded">Sounds loaded: %1$d</string>
     <string name="list_loaded_partly">Loaded: %1$d. Already in the list: %2$d. Links to other sites: %3$d.</string>
-    <string name="list_nothing">No links to Freesound or BigSoundBank found in this file</string>
+    <string name="list_nothing">No links to Freesound, BigSoundBank or OpenGameArt found in this file</string>
     <string name="status_done">Downloaded</string>
     <string name="status_failed">Failed</string>
     <string name="phase_idle">Ready</string>
@@ -86,7 +86,7 @@
     <string name="category_folders_text">The headings of the list become folder names.</string>
     <string name="downloads">Downloading</string>
     <string name="pause_seconds">Pause between two sounds: %1$d s</string>
-    <string name="pause_text">Keeps the load on Freesound low.</string>
+    <string name="pause_text">Keeps the load on Freesound low. OpenGameArt asks for 10 seconds between two requests; the app always waits that long there.</string>
     <string name="bank_format">File format for BigSoundBank</string>
     <string name="remove_hearts">Tidy up favorites</string>
     <string name="remove_hearts_text">After the download the app removes the hearts it has set. Your own favorites stay.</string>
@@ -99,7 +99,7 @@
     <string name="continue_button">Continue</string>
     <string name="about">About</string>
     <string name="about_version">%1$s, version %2$s</string>
-    <string name="about_text">Not connected to Freesound or BigSoundBank. The license of each sound applies; author, license and source are listed in Credits.txt in the download folder. Uses AndroidX (Apache License 2.0) and jsoup (MIT License).</string>
+    <string name="about_text">Not connected to Freesound, BigSoundBank or OpenGameArt. The license of each sound applies; author, license and source are listed in Credits.txt in the download folder. Uses AndroidX (Apache License 2.0) and jsoup (MIT License).</string>
     <string name="credits_title">Sources for “%1$s”</string>
     <string name="credits_license">License:</string>
     <string name="notification_title">%1$s – %2$d of %3$d</string>
@@ -132,7 +132,7 @@
     <string name="log_login_open">Sign-in page of %1$s opened</string>
     <string name="log_account">Account %1$s: %2$s</string>
     <string name="log_signed_out">Signed out of %1$s</string>
-    <string name="log_run_start">Download started. Freesound: %1$d, BigSoundBank: %2$d, folder: %3$s</string>
+    <string name="log_run_start">Download started. Freesound: %1$d, BigSoundBank: %2$d, OpenGameArt: %3$d, folder: %4$s</string>
     <string name="log_run_end">End of the run: %1$s Done: %2$d, failed: %3$d</string>
     <string name="log_item">Sound %1$d of %2$d: %3$s, %4$s</string>
     <string name="log_item_failed">Failed: %1$s. %2$s (%3$s)</string>
@@ -160,4 +160,7 @@
     <string name="log_bank_ready">BigSoundBank: marked and waiting for the page: %1$d</string>
     <string name="log_bank_open">BigSoundBank: account page opened, sounds: %1$d</string>
     <string name="log_bank_caught">BigSoundBank: download started on the page, sounds: %1$d</string>
+    <string name="account_not_needed">No account needed</string>
+    <string name="check_hint">If the website asks for a confirmation, confirm it here. Then tap “Done” and start the download again.</string>
+    <string name="credits_notice">Author’s note:</string>
 </resources>
