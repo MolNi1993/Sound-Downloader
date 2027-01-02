@@ -62,13 +62,14 @@ object Answers {
     fun isPage(contentType: String, disposition: String): Boolean =
         contentType.substringBefore(';').trim().equals("text/html", ignoreCase = true) && !disposition.contains("attachment", ignoreCase = true)
 
-    /** Structure of an unexpected page for the log: title, forms and headings, but no field values. */
+    /** Structure of an unexpected page for the log: title, forms, buttons and headings, but no field values. */
     fun pageSummary(url: String, body: String): String {
         val doc = org.jsoup.Jsoup.parse(body, url)
         val forms = doc.select("form").map { form ->
             "form ${form.id()} ${form.attr("action").substringBefore('?')} [${form.select("[name]").joinToString(",") { it.attr("name") }}]"
         }
-        return (listOf(pathOf(url), doc.title()) + forms + doc.select("h1, h2").map { it.text().take(60) }).filter { it.isNotBlank() }.joinToString("; ").take(600)
+        val buttons = doc.select("button, a[class*=btn]").map { it.text().take(40) }.filter { it.isNotBlank() }.distinct().take(8)
+        return (listOf(pathOf(url), doc.title()) + forms + buttons.joinToString(",", "buttons [", "]") + doc.select("h1, h2").map { it.text().take(60) }).filter { it.isNotBlank() }.joinToString("; ").take(600)
     }
 
     private val extended = Regex("""filename\*\s*=\s*([\w-]+)'[^']*'([^;]+)""", RegexOption.IGNORE_CASE)

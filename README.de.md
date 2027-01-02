@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
-  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 4.0" src="https://img.shields.io/badge/Version-4.0-success"></a>
   <img alt="Internet: Freesound, BigSoundBank and OpenGameArt only" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
@@ -57,6 +57,7 @@ vorbereiteten Liste braucht.
   Portugiesisch, Russisch, Urdu. Beim ersten Start fragt die App nach der Sprache.
 - **Debug-Protokoll** als .txt-Datei: 24 Stunden nach dem ersten Start aktiv, danach in der ersten Minute nach
   jedem Start. Der Zeitraum lässt sich bis „dauerhaft“ ändern, und das Protokoll lässt sich sofort einschalten.
+  Fehler werden immer festgehalten, zusammen mit den letzten Schritten davor.
 - Schaltflächen zum **Zurücksetzen** aller Eingaben und zum **Beenden** der App.
 
 ## So sieht eine Liste aus
@@ -83,7 +84,10 @@ sonst alle. ZIP-Dateien werden unverändert gespeichert.
 ## So geht die App mit den drei Websites um
 
 - **Freesound:** Die App öffnet eine Klangseite nach der anderen und nutzt deren Download-Knopf, mit
-  mindestens zwei Sekunden Pause zwischen zwei Klängen.
+  mindestens zwei Sekunden Pause zwischen zwei Klängen. Freesound erlaubt pro Konto und Tag nur eine bestimmte
+  Zahl von Downloads (laut [Quellcode](https://github.com/MTG/freesound) im Dezember 2026: 200). Ist sie erreicht,
+  hört die App dort auf, behält die übrigen Klänge in der Liste und sagt, ab wann es weitergeht. Gezählt wird nach
+  UTC.
 - **OpenGameArt:** Die App öffnet die Seite eines Beitrags und lädt dessen Dateien. Sie hält die 10 Sekunden
   Abstand zwischen zwei Abrufen ein, die die Website verlangt ([robots.txt](https://opengameart.org/robots.txt));
   längere Listen dauern deshalb. Der Hinweis des Urhebers zur Nennung kommt in `Credits.txt`.
@@ -107,10 +111,10 @@ Falls der ZIP-Schritt einmal scheitert, lade die Favoriten im Browser herunter u
 
 - Die Websites können ihre Seiten jederzeit ändern. Geht ein Klang nicht mehr, steht der Grund daneben;
   Einzelheiten stehen im Debug-Protokoll.
-- Version 3.0 wurde mit nachgebauten Seiten aller drei Websites getestet: der eingebaute Browser mit Chromium, der
+- Version 4.0 wurde mit nachgebauten Seiten aller drei Websites getestet: der eingebaute Browser mit Chromium, der
   Rest in Simulationen und im Emulator. Die Seiten von OpenGameArt sind nach dem
-  [offenen Quellcode](https://github.com/OpenGameArt) der Website nachgebaut. An den echten Websites ist sie noch
-  nicht getestet.
+  [offenen Quellcode](https://github.com/OpenGameArt) der Website nachgebaut. An den echten
+  Websites sind bisher nur Downloads von Freesound auf einem Handy bestätigt.
 - Google Play Protect hat vor der ersten Version dieser App gewarnt. Seit Version 2.0 liest sie keine Sitzungsdaten
   mehr aus, was der Grund gewesen sein könnte. Ob noch eine Warnung erscheint, entscheidet Google.
 - Android begrenzt diese Art von Hintergrundarbeit auf sechs Stunden am Tag. Starte danach erneut.

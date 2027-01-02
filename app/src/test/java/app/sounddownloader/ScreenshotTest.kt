@@ -106,6 +106,11 @@ class ScreenshotTest(private val language: String) {
         )
     }
 
+    @Test fun limit() = shot("limit") {
+        val list = items(Status.DONE, Status.WAITING, Status.WAITING).map { if (it.site == Site.FREESOUND && it.status == Status.WAITING) it.copy(problem = Problem.LIMIT) else it.copy(status = Status.DONE) }
+        Home(list, RunState(outcome = Outcome.FINISHED, percent = 62f, elapsedMs = 83_000, done = 3, total = 5, limited = 2, limitedUntil = 1_798_934_400_000))
+    }
+
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

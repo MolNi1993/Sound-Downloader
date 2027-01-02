@@ -1,6 +1,5 @@
 package app.sounddownloader
 
-import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import java.util.Date
 import kotlin.math.roundToInt
 
 interface SettingsActions {
@@ -197,10 +195,7 @@ private fun LogSection(data: SettingsData, manual: Boolean, active: Boolean, unt
         Note(
             when {
                 !active -> stringResource(R.string.log_state_off)
-                until != null -> stringResource(
-                    R.string.log_state_until,
-                    DateFormat.getMediumDateFormat(context).format(Date(until)) + ", " + DateFormat.getTimeFormat(context).format(Date(until)),
-                )
+                until != null -> stringResource(R.string.log_state_until, context.momentText(until))
                 else -> stringResource(R.string.log_state_on)
             },
         )

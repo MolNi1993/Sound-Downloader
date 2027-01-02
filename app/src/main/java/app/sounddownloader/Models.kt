@@ -31,6 +31,8 @@ enum class Problem {
     CHECK,
     /** Too many requests. */
     BUSY,
+    /** The site allows no more downloads today. Nothing is wrong with the sound; it can follow later. */
+    LIMIT,
     NETWORK,
     SERVER,
     /** The built-in browser (Android System WebView) does not work. */

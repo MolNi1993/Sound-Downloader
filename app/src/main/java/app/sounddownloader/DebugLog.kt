@@ -17,6 +17,9 @@ import java.util.concurrent.TimeUnit
  *
  * Active for 24 hours after the first start, later for the set number of minutes after each start,
  * permanently if the user wants that, or at once when switched on by hand.
+ *
+ * Failures are written at any time, together with the last steps before them. Otherwise a download that
+ * goes wrong after an hour would leave no trace of the reason.
  */
 class DebugLog(
     private val context: Context,
@@ -28,7 +31,9 @@ class DebugLog(
 
     @Volatile private var sessionStart = clock()
     @Volatile private var file: File? = null
-    @Volatile private var closed = false
+
+    /** The last lines from the time the log was off. Only [writer] touches them. */
+    private val unwritten = ArrayDeque<String>()
 
     /** Switched on by hand, until the app is closed or the switch is turned off. */
     @Volatile var manual = false
@@ -37,8 +42,8 @@ class DebugLog(
     fun startSession() {
         sessionStart = clock()
         manual = false
-        closed = false
         file = null
+        writer.execute { unwritten.clear() }
         i(R.string.log_start)
     }
 
@@ -70,10 +75,10 @@ class DebugLog(
     private fun textContext(): Context =
         Languages.wrap(context, BuildConfig.LOG_LANGUAGE.ifEmpty { settings.value.language })
 
-    fun i(@StringRes text: Int, vararg args: Any) {
-        if (!isActive()) return
-        write(line(textContext(), text, args))
-    }
+    fun i(@StringRes text: Int, vararg args: Any) = write(line(textContext(), text, args), isActive())
+
+    /** For failures: also written while the log is off. */
+    fun problem(@StringRes text: Int, vararg args: Any) = write(line(textContext(), text, args), true)
 
     /** Reasons and results appear in the language of the log, too. */
     private fun line(c: Context, @StringRes text: Int, args: Array<out Any>): String {
@@ -91,18 +96,27 @@ class DebugLog(
     }
 
     fun error(@StringRes text: Int, error: Throwable, vararg args: Any) {
-        if (!isActive()) return
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
-        write(line(textContext(), text, args) + "\n" + trace.lineSequence().take(25).joinToString("\n"))
+        write(line(textContext(), text, args) + "\n" + trace.lineSequence().take(25).joinToString("\n"), true)
     }
 
-    private fun write(line: String) {
+    private fun write(text: String, wanted: Boolean) {
         val now = clock()
+        val line = "${stamp(now)}  $text\n"
         writer.execute {
+            if (!wanted) {
+                unwritten.addLast(line)
+                if (unwritten.size > LAST_STEPS) unwritten.removeFirst()
+                return@execute
+            }
             runCatching {
                 val target = file ?: create(now).also { file = it }
-                if (target.length() < MAX_BYTES) target.appendText("${stamp(now)}  $line\n")
+                if (target.length() < MAX_BYTES) {
+                    if (unwritten.isNotEmpty()) target.appendText("\n" + textContext().getString(R.string.log_gap) + "\n" + unwritten.joinToString(""))
+                    target.appendText(line)
+                }
             }
+            unwritten.clear()
         }
     }
 
@@ -132,6 +146,7 @@ class DebugLog(
         flush()
         folder.listFiles().orEmpty().forEach { it.delete() }
         file = null
+        writer.execute { unwritten.clear() }
     }
 
     /** Waits until everything logged so far is on disk. */
@@ -159,5 +174,6 @@ class DebugLog(
         const val FIRST_PERIOD_MS = 24 * 60 * 60 * 1000L
         private const val MAX_BYTES = 8L * 1024 * 1024
         private const val KEEP = 20
+        private const val LAST_STEPS = 30
     }
 }

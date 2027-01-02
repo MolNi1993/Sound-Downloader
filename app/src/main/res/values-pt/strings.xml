@@ -114,7 +114,7 @@
     <string name="log_minutes_text">De 1 a %1$d. Aplica-se depois das primeiras 24 horas após a instalação.</string>
     <string name="log_state_on">O registo está ativo.</string>
     <string name="log_state_until">O registo está ativo até %1$s.</string>
-    <string name="log_state_off">O registo está desativado de momento.</string>
+    <string name="log_state_off">O registo está desativado de momento. Os erros são registados na mesma.</string>
     <string name="log_open">Mostrar registos</string>
     <string name="log_open_text">Ler, partilhar ou guardar como .txt</string>
     <string name="log_empty">Ainda não há registos.</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">Não é preciso conta</string>
     <string name="check_hint">Se o site pedir uma confirmação, confirme-a aqui. Depois toque em «Concluído» e inicie a transferência de novo.</string>
     <string name="credits_notice">Nota do autor:</string>
+    <string name="problem_limit">Em espera: limite diário do site atingido</string>
+    <string name="outcome_limit">Transferidos: %1$d, por transferir: %2$d. O Freesound só permite um certo número de transferências por dia, e o de hoje foi atingido. Pode continuar a partir de %3$s; os sons em falta ficam na lista.</string>
+    <string name="log_limit">Limite diário de %1$s atingido. Por transferir: %2$d, o novo dia começa: %3$s</string>
+    <string name="log_gap">(O registo esteve desativado entretanto. Últimos passos antes da entrada seguinte:)</string>
 </resources>

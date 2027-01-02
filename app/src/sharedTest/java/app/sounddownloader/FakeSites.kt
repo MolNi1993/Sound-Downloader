@@ -32,6 +32,10 @@ class FakeSites : Dispatcher() {
     @Volatile var redirectToFileServer = false
     @Volatile var fileServerAllowsReading = true
     @Volatile var busyOnce = false
+    /** Downloads that Freesound still allows today. */
+    @Volatile var freesoundLeft = Int.MAX_VALUE
+    /** With this off, the page still offers the download although the limit has been reached meanwhile. */
+    @Volatile var limitOnPage = true
     @Volatile var zipNames: (String) -> String = { "$it-sound.wav" }
     val rangeRequests = CopyOnWriteArrayList<String>()
 
@@ -79,11 +83,20 @@ class FakeSites : Dispatcher() {
             path == "/people/tester/" -> html("<h1>tester</h1>")
             path == "/home/login/" -> html("<form id=\"loginForm\"></form>")
             sound != null && sound.groupValues[2] == "404" -> MockResponse.Builder().code(404).build()
+            // The button as in templates/sounds/sound.html of github.com/MTG/freesound
+            sound != null && sound.groupValues[3].isEmpty() && freesoundLeft <= 0 && limitOnPage -> html(
+                """<title>Freesound - Sound</title><p>12.5 KB</p><a class="no-hover btn-primary opacity-050" href="javascript:void(0);" data-toggle="modal-default"
+                   data-modal-content-url="/download-limit-modal/?ajax=1">Download sound</a>""",
+            )
             sound != null && sound.groupValues[3].isEmpty() -> html(
                 """<p>12.5 KB</p><a title="license" href="http://creativecommons.org/licenses/by/4.0/">Attribution 4.0</a>
                    <a class="btn" href="$path""" + "download/${sound.groupValues[2]}__${sound.groupValues[1]}__sound.wav\">Download</a>",
             )
-            sound != null -> audioAnswer(sound.groupValues[2], request)
+            sound != null && freesoundLeft <= 0 -> {
+                limitOnPage = true
+                html("<title>Download limit reached</title><p>You have reached the download limit.</p>").newBuilder().code(429).build()
+            }
+            sound != null -> audioAnswer(sound.groupValues[2], request).also { freesoundLeft-- }
             path.startsWith("/content/") || path.startsWith("/node/") || path.startsWith("/sites/default/files/") -> gameArt(path, request)
             path == "/account/" -> html(if (bankIn) accountPage() else """<form id="form-connexion"><input type="password" autocomplete="current-password"></form>""")
             path == "/modules/favoris_api.php" -> toggle(request)

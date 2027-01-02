@@ -114,7 +114,7 @@
     <string name="log_minutes_text">От 1 до %1$d. Действует, когда пройдут первые 24 часа после установки.</string>
     <string name="log_state_on">Журнал ведётся.</string>
     <string name="log_state_until">Журнал ведётся до %1$s.</string>
-    <string name="log_state_off">Журнал сейчас выключен.</string>
+    <string name="log_state_off">Журнал сейчас выключен. Ошибки всё равно записываются.</string>
     <string name="log_open">Показать журналы</string>
     <string name="log_open_text">Прочитать, отправить или сохранить как .txt</string>
     <string name="log_empty">Журналов пока нет.</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">Аккаунт не нужен</string>
     <string name="check_hint">Если сайт просит подтверждение, подтвердите его здесь. Затем нажмите «Готово» и запустите скачивание снова.</string>
     <string name="credits_notice">Примечание автора:</string>
+    <string name="problem_limit">Ожидание: достигнут дневной лимит сайта</string>
+    <string name="outcome_limit">Скачано: %1$d, осталось: %2$d. Freesound разрешает лишь определённое число скачиваний в день, и на сегодня оно исчерпано. Продолжить можно с %3$s; оставшиеся звуки сохранятся в списке.</string>
+    <string name="log_limit">Достигнут дневной лимит %1$s. Осталось: %2$d, новый день начинается: %3$s</string>
+    <string name="log_gap">(Журнал был временно выключен. Последние шаги перед следующей записью:)</string>
 </resources>

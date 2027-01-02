@@ -114,7 +114,7 @@
     <string name="log_minutes_text">1 سے %1$d۔ انسٹال کے بعد پہلے 24 گھنٹے گزرنے پر لاگو۔</string>
     <string name="log_state_on">لاگ آن ہے۔</string>
     <string name="log_state_until">لاگ %1$s تک آن ہے۔</string>
-    <string name="log_state_off">لاگ اس وقت بند ہے۔</string>
+    <string name="log_state_off">لاگ اس وقت بند ہے۔ خرابیاں پھر بھی درج ہوتی ہیں۔</string>
     <string name="log_open">لاگ دکھائیں</string>
     <string name="log_open_text">پڑھیں، شیئر کریں یا ‎.txt‎ کے طور پر محفوظ کریں</string>
     <string name="log_empty">ابھی کوئی لاگ نہیں۔</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">اکاؤنٹ کی ضرورت نہیں</string>
     <string name="check_hint">اگر ویب سائٹ تصدیق مانگے تو یہیں تصدیق کریں۔ پھر ”ہو گیا“ پر ٹیپ کریں اور ڈاؤن لوڈ دوبارہ شروع کریں۔</string>
     <string name="credits_notice">مصنف کا نوٹ:</string>
+    <string name="problem_limit">انتظار میں: ویب سائٹ کی یومیہ حد پوری ہو گئی</string>
+    <string name="outcome_limit">ڈاؤن لوڈ شدہ: %1$d، باقی: %2$d۔ Freesound روزانہ صرف ایک مقررہ تعداد میں ڈاؤن لوڈ کی اجازت دیتا ہے اور آج کی حد پوری ہو گئی ہے۔ %3$s سے آگے جاری رکھ سکتے ہیں؛ باقی آوازیں فہرست میں رہیں گی۔</string>
+    <string name="log_limit">%1$s کی یومیہ حد پوری۔ باقی: %2$d، نیا دن شروع: %3$s</string>
+    <string name="log_gap">(درمیان میں لاگ بند تھا۔ اگلے اندراج سے پہلے کے آخری مراحل:)</string>
 </resources>

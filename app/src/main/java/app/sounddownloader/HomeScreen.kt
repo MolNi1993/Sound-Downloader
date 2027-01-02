@@ -84,6 +84,7 @@ fun Problem.text(): Int = when (this) {
     Problem.REFUSED -> R.string.problem_refused
     Problem.CHECK -> R.string.problem_check
     Problem.BUSY -> R.string.problem_busy
+    Problem.LIMIT -> R.string.problem_limit
     Problem.NETWORK -> R.string.problem_network
     Problem.SERVER -> R.string.problem_server
     Problem.BROWSER -> R.string.problem_browser
@@ -240,7 +241,7 @@ private fun SoundList(
         item(key = "panel") { ProgressPanel(items, run, target) }
         val marked = items.count { it.waitsForPage }
         if (!run.running && marked > 0) item(key = "bank") { BankStep(marked, button = items.any { it.selected && it.status != Status.DONE && !it.waitsForPage }, actions) }
-        if (!run.running && run.outcome != Outcome.NONE && (marked == 0 || run.outcome != Outcome.FINISHED || run.failed > 0)) {
+        if (!run.running && run.outcome != Outcome.NONE && (marked == 0 || run.outcome != Outcome.FINISHED || run.failed > 0 || run.limited > 0)) {
             item(key = "result") { Result(items, run, actions) }
         }
         val missing = Site.entries.filter { site -> items.any { it.site == site } && accounts[site].let { it !is Account.SignedIn && it != Account.NotNeeded } }
@@ -348,7 +349,7 @@ private fun BankStep(marked: Int, button: Boolean, actions: HomeActions) {
 
 @Composable
 private fun Result(items: List<SoundItem>, run: RunState, actions: HomeActions) {
-    val good = run.outcome == Outcome.FINISHED && run.failed == 0
+    val good = run.outcome == Outcome.FINISHED && run.failed == 0 && run.limited == 0
     val colors = MaterialTheme.colorScheme
     Card(
         colors = CardDefaults.cardColors(if (good) colors.primaryContainer else colors.secondaryContainer, if (good) colors.onPrimaryContainer else colors.onSecondaryContainer),
@@ -404,6 +405,8 @@ private fun SoundRow(sound: SoundItem, running: Boolean, actions: HomeActions) {
                 if (sound.problem in setOf(Problem.LOGIN, Problem.CHECK) && !running) FilledTonalButton(onClick = { actions.signIn(sound.site) }, Modifier.padding(top = 4.dp)) {
                     Text(stringResource(if (sound.problem == Problem.LOGIN) R.string.sign_in else R.string.open_site))
                 }
+            } else if (sound.status == Status.WAITING && sound.problem == Problem.LIMIT) {
+                Text(stringResource(R.string.problem_limit), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
             }
         }
         Spacer(Modifier.widthIn(min = 8.dp))

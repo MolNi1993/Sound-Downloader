@@ -114,7 +114,7 @@
     <string name="log_minutes_text">1 to %1$d. Applies once the first 24 hours after installation are over.</string>
     <string name="log_state_on">The log is on.</string>
     <string name="log_state_until">The log is on until %1$s.</string>
-    <string name="log_state_off">The log is off at the moment.</string>
+    <string name="log_state_off">The log is off at the moment. Errors are still recorded.</string>
     <string name="log_open">Show logs</string>
     <string name="log_open_text">Read, share or save as .txt</string>
     <string name="log_empty">No logs yet.</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">No account needed</string>
     <string name="check_hint">If the website asks for a confirmation, confirm it here. Then tap “Done” and start the download again.</string>
     <string name="credits_notice">Author’s note:</string>
+    <string name="problem_limit">Waiting: daily limit of the website reached</string>
+    <string name="outcome_limit">Downloaded: %1$d, still open: %2$d. Freesound allows only a certain number of downloads per day, and today’s is used up. You can continue from %3$s; the open sounds stay in the list.</string>
+    <string name="log_limit">Daily limit of %1$s reached. Still open: %2$d, next day starts at %3$s</string>
+    <string name="log_gap">(The log was off in between. Last steps before the next entry:)</string>
 </resources>

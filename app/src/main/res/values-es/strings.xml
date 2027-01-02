@@ -114,7 +114,7 @@
     <string name="log_minutes_text">De 1 a %1$d. Se aplica una vez pasadas las primeras 24 horas tras la instalación.</string>
     <string name="log_state_on">El registro está activo.</string>
     <string name="log_state_until">El registro está activo hasta: %1$s.</string>
-    <string name="log_state_off">El registro está desactivado ahora.</string>
+    <string name="log_state_off">El registro está desactivado ahora. Los errores se anotan de todos modos.</string>
     <string name="log_open">Ver registros</string>
     <string name="log_open_text">Leer, compartir o guardar como .txt</string>
     <string name="log_empty">Aún no hay registros.</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">No hace falta cuenta</string>
     <string name="check_hint">Si la web pide una confirmación, confírmala aquí. Después toca «Listo» e inicia la descarga de nuevo.</string>
     <string name="credits_notice">Nota del autor:</string>
+    <string name="problem_limit">En espera: se alcanzó el límite diario del sitio web</string>
+    <string name="outcome_limit">Descargados: %1$d, pendientes: %2$d. Freesound solo permite cierto número de descargas al día y las de hoy se han agotado. Puedes continuar a partir del %3$s; los sonidos pendientes siguen en la lista.</string>
+    <string name="log_limit">Límite diario de %1$s alcanzado. Pendientes: %2$d, el nuevo día empieza: %3$s</string>
+    <string name="log_gap">(El registro estuvo desactivado entretanto. Últimos pasos antes de la siguiente entrada:)</string>
 </resources>

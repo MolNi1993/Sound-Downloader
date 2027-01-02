@@ -128,6 +128,48 @@ class EngineTest {
     }
 
     @Test
+    fun dailyLimitOfFreesound() {
+        sites.freesoundLeft = 2
+        store.add(listOf(fs("11"), fs("12"), fs("13"), fs("14"), fs("15"), oga("owl-calls"), bsb("0042")))
+        val first = run()
+        assertEquals(Outcome.FINISHED, first.outcome)
+        assertEquals("the other sites go on", 3, first.done)
+        assertEquals("nothing has failed", 0, first.failed)
+        assertEquals(3, first.limited)
+        val now = System.currentTimeMillis()
+        assertTrue(first.limitedUntil in now..now + 24 * 3_600_000L)
+        assertEquals("midnight in UTC", 0, first.limitedUntil % (24 * 3_600_000L))
+        assertEquals("one look at the next page is enough", 3, sites.requests.count { "/people/" in it && "download" !in it })
+        val open = store.items.filter { it.id in setOf("13", "14", "15") }
+        assertTrue(open.all { it.status == Status.WAITING && it.problem == Problem.LIMIT && it.selected })
+        assertEquals("survives a restart of the app", open, soundItemsFromJson(open.toJson()))
+        assertTrue("credits for what is there", "user12" in file("My list/Credits.txt").readText())
+        val text = context.outcomeText(first)
+        assertTrue(text, context.momentText(first.limitedUntil) in text && context.getString(R.string.outcome_finished, 3) !in text)
+        log.flush()
+        assertTrue(log.files().first().readText().let { "Daily limit of Freesound reached. Still open: 3" in it || "Tageslimit von Freesound erreicht. Noch offen: 3" in it })
+
+        val again = run()
+        assertEquals("still the same day", 3, again.limited)
+        sites.freesoundLeft = 100
+        val next = run()
+        assertEquals(3, next.done)
+        assertEquals(0, next.limited)
+        assertTrue(store.items.filter { it.site == Site.FREESOUND }.all { it.status == Status.DONE && it.problem == Problem.NONE })
+    }
+
+    @Test
+    fun dailyLimitReachedBetweenPageAndDownload() {
+        sites.freesoundLeft = 0
+        sites.limitOnPage = false
+        store.add(listOf(fs("11"), fs("12")))
+        val result = run()
+        assertEquals(2, result.limited)
+        assertEquals(0, result.failed)
+        assertEquals("no pointless repetitions", 1, sites.requests.count { "/download/" in it })
+    }
+
+    @Test
     fun openGameArtNeedsNoAccount() {
         sites.freesoundIn = false
         sites.bankIn = false

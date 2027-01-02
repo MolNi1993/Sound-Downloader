@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -23,6 +24,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Date
 import java.util.Locale
 
 /** Keeps the work alive in the background, with the progress in a notification. */
@@ -73,7 +75,7 @@ class DownloadService : Service() {
 
     /** Android allows six hours of background work a day; then the rest waits for the next start. */
     override fun onTimeout(startId: Int, fgsType: Int) {
-        graph.log.i(R.string.log_time_limit)
+        graph.log.problem(R.string.log_time_limit)
         graph.engine.stop(Outcome.TIME_LIMIT)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
@@ -148,7 +150,7 @@ class DownloadService : Service() {
         val c = texts()
         val text = when {
             state.zipUri != null -> c.getString(R.string.zip_ready)
-            state.outcome == Outcome.FINISHED && graph.store.items.any { it.waitsForPage } -> c.getString(R.string.bank_step_short)
+            state.outcome == Outcome.FINISHED && state.limited == 0 && graph.store.items.any { it.waitsForPage } -> c.getString(R.string.bank_step_short)
             else -> c.outcomeText(state)
         }
         return NotificationCompat.Builder(this, CHANNEL_RESULT)
@@ -211,12 +213,23 @@ fun Context.details(vararg parts: String): String {
     return parts.filter { it.isNotEmpty() }.joinToString(" · ") { if (rtl) "\u2068$it\u2069" else it }
 }
 
-fun Context.outcomeText(state: RunState): String = when (state.outcome) {
-    Outcome.FINISHED ->
-        if (state.failed == 0) getString(R.string.outcome_finished, state.done) else getString(R.string.outcome_partly, state.done, state.failed)
-    Outcome.STOPPED -> getString(R.string.outcome_stopped)
-    Outcome.TIME_LIMIT -> getString(R.string.outcome_time_limit)
-    Outcome.NETWORK -> getString(R.string.outcome_network)
-    Outcome.STORAGE -> getString(R.string.outcome_storage)
-    Outcome.NONE -> ""
+/** Date and time in the format of the phone, in the language of this context. */
+fun Context.momentText(ms: Long): String =
+    DateFormat.getMediumDateFormat(this).format(Date(ms)) + ", " + DateFormat.getTimeFormat(this).format(Date(ms))
+
+fun Context.outcomeText(state: RunState): String {
+    val limit = if (state.limited > 0) getString(R.string.outcome_limit, state.done, state.limited, momentText(state.limitedUntil)) else null
+    val result = when (state.outcome) {
+        Outcome.FINISHED -> when {
+            state.failed > 0 -> getString(R.string.outcome_partly, state.done, state.failed)
+            limit != null -> null
+            else -> getString(R.string.outcome_finished, state.done)
+        }
+        Outcome.STOPPED -> getString(R.string.outcome_stopped)
+        Outcome.TIME_LIMIT -> getString(R.string.outcome_time_limit)
+        Outcome.NETWORK -> getString(R.string.outcome_network)
+        Outcome.STORAGE -> getString(R.string.outcome_storage)
+        Outcome.NONE -> null
+    }
+    return listOfNotNull(limit, result).joinToString("\n\n")
 }

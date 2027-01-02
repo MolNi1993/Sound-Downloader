@@ -33,7 +33,7 @@ class Accounts(
                 Site.OPENGAMEART -> Account.NotNeeded
             }
         } catch (e: SiteException) {
-            log.i(R.string.log_item_failed, site.label, e.problem, e.detail)
+            log.problem(R.string.log_item_failed, site.label, e.problem, e.detail)
             Account.Failed(e.problem)
         }
         log.i(R.string.log_account, site.label, result)

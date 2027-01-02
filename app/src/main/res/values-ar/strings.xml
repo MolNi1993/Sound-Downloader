@@ -114,7 +114,7 @@
     <string name="log_minutes_text">من 1 إلى %1$d. يسري بعد انقضاء أول 24 ساعة من التثبيت.</string>
     <string name="log_state_on">السجل مفعّل.</string>
     <string name="log_state_until">السجل مفعّل حتى %1$s.</string>
-    <string name="log_state_off">السجل متوقف حاليًا.</string>
+    <string name="log_state_off">السجل متوقف حاليًا. ومع ذلك تُسجَّل الأخطاء.</string>
     <string name="log_open">عرض السجلات</string>
     <string name="log_open_text">قراءة أو مشاركة أو حفظ بصيغة .txt</string>
     <string name="log_empty">لا توجد سجلات بعد.</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">لا حاجة إلى حساب</string>
     <string name="check_hint">إذا طلب الموقع تأكيدًا فأكّده هنا، ثم اضغط «تم» وابدأ التنزيل من جديد.</string>
     <string name="credits_notice">ملاحظة المؤلف:</string>
+    <string name="problem_limit">قيد الانتظار: تم بلوغ الحد اليومي للموقع</string>
+    <string name="outcome_limit">تم تنزيل: %1$d، المتبقي: %2$d. يسمح Freesound بعدد محدد من التنزيلات يوميًا، وقد استُنفد عدد اليوم. يمكنك المتابعة ابتداءً من %3$s؛ وتبقى الأصوات المتبقية في القائمة.</string>
+    <string name="log_limit">تم بلوغ الحد اليومي لموقع %1$s. المتبقي: %2$d، يبدأ اليوم الجديد: %3$s</string>
+    <string name="log_gap">(كان السجل متوقفًا خلال ذلك. آخر الخطوات قبل الإدخال التالي:)</string>
 </resources>

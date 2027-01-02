@@ -114,7 +114,7 @@
     <string name="log_minutes_text">De 1 à %1$d. S’applique une fois passées les 24 premières heures après l’installation.</string>
     <string name="log_state_on">Le journal est actif.</string>
     <string name="log_state_until">Le journal est actif jusqu’au %1$s.</string>
-    <string name="log_state_off">Le journal est désactivé pour l’instant.</string>
+    <string name="log_state_off">Le journal est désactivé pour l’instant. Les erreurs sont tout de même consignées.</string>
     <string name="log_open">Afficher les journaux</string>
     <string name="log_open_text">Lire, partager ou enregistrer en .txt</string>
     <string name="log_empty">Aucun journal pour l’instant.</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">Aucun compte nécessaire</string>
     <string name="check_hint">Si le site demande une confirmation, confirmez ici. Touchez ensuite « Terminé » et relancez le téléchargement.</string>
     <string name="credits_notice">Note de l’auteur :</string>
+    <string name="problem_limit">En attente : limite quotidienne du site atteinte</string>
+    <string name="outcome_limit">Téléchargés : %1$d, restants : %2$d. Freesound n’autorise qu’un certain nombre de téléchargements par jour, et celui d’aujourd’hui est atteint. Vous pourrez continuer à partir du %3$s ; les sons restants demeurent dans la liste.</string>
+    <string name="log_limit">Limite quotidienne de %1$s atteinte. Restants : %2$d, nouveau jour à partir de : %3$s</string>
+    <string name="log_gap">(Le journal était désactivé entre-temps. Dernières étapes avant l’entrée suivante :)</string>
 </resources>

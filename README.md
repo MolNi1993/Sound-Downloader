@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
-  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 4.0" src="https://img.shields.io/badge/Version-4.0-success"></a>
   <img alt="Internet: Freesound, BigSoundBank and OpenGameArt only" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
@@ -56,6 +56,7 @@ sorts the files into folders. Freesound and BigSoundBank are used with your own 
   Urdu. The app asks for the language at the first start.
 - **Debug log** as a .txt file: on for 24 hours after the first start, then for the first minute after each
   start. The period can be changed up to permanent, and the log can be switched on at once.
+  Errors are always recorded, together with the last steps before them.
 - Buttons to **reset** everything entered and to **exit** the app.
 
 ## How a list looks
@@ -82,7 +83,9 @@ Open the list with the button in the app, or share the file to Sound Downloader 
 ## How it treats the three sites
 
 - **Freesound:** the app opens one sound page after another and uses its download button, with a pause of at
-  least two seconds between sounds.
+  least two seconds between sounds. Freesound allows a limited number of downloads per account and day (200
+  according to its [source code](https://github.com/MTG/freesound) in December 2026). Once that is reached, the
+  app stops there, keeps the remaining sounds in the list and tells you when you can continue. Days are counted in UTC.
 - **OpenGameArt:** the app opens the page of a submission and loads its files. It keeps to the 10 seconds between
   two requests that the site asks for ([robots.txt](https://opengameart.org/robots.txt)), so longer lists take a while.
   The author’s own attribution notice goes into `Credits.txt`.
@@ -106,9 +109,10 @@ menu. The app then sorts the files in the same way.
 
 - The sites can change their pages at any time. A sound that no longer works shows the reason; the debug log
   has the details.
-- Version 3.0 was tested with rebuilt copies of the pages of all three sites: the built-in browser part with
+- Version 4.0 was tested with rebuilt copies of the pages of all three sites: the built-in browser part with
   Chromium, the rest in simulations and on an emulator. The pages of OpenGameArt were rebuilt from the
-  [published source code](https://github.com/OpenGameArt) of the site. It has not been tested with the real sites yet.
+  [published source code](https://github.com/OpenGameArt) of the site. With the
+  real sites, only downloads from Freesound have been confirmed on a phone so far.
 - Google Play Protect warned about the first version of this app. Since version 2.0 it no longer reads any session data,
   which may have been the reason. Whether a warning still appears depends on Google.
 - Android limits this kind of background work to six hours a day. After that, start again to continue.

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
-  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 4.0" src="https://img.shields.io/badge/Version-4.0-success"></a>
   <img alt="Internet: Freesound, BigSoundBank and OpenGameArt only" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
@@ -85,7 +85,10 @@ Ouvrez la liste avec le bouton de l’appli, ou partagez le fichier vers Sound D
 ## Comment l’appli traite les trois sites
 
 - **Freesound :** l’appli ouvre les pages des sons l’une après l’autre et utilise leur bouton de
-  téléchargement, avec au moins deux secondes de pause entre deux sons.
+  téléchargement, avec au moins deux secondes de pause entre deux sons. Freesound limite le nombre de
+  téléchargements par compte et par jour (200 d’après son [code source](https://github.com/MTG/freesound) en
+  décembre 2026). Une fois la limite atteinte, l’appli s’arrête là, garde les sons restants dans la liste et indique
+  quand vous pourrez continuer. Les jours sont comptés en UTC.
 - **OpenGameArt :** l’appli ouvre la page d’une contribution et télécharge ses fichiers. Elle respecte les
   10 secondes entre deux requêtes que demande le site ([robots.txt](https://opengameart.org/robots.txt)) ; les
   longues listes prennent donc du temps. La note de l’auteur sur la façon de le citer figure dans `Credits.txt`.
@@ -110,9 +113,10 @@ BigSoundBank* dans le menu. L’appli range alors les fichiers de la même faço
 
 - Les sites peuvent modifier leurs pages à tout moment. Si un son ne fonctionne plus, la raison s’affiche ;
   les détails sont dans le journal de débogage.
-- La version 3.0 a été testée avec des copies reconstruites des pages des trois sites : le navigateur intégré avec
+- La version 4.0 a été testée avec des copies reconstruites des pages des trois sites : le navigateur intégré avec
   Chromium, le reste en simulation et sur un émulateur. Les pages d’OpenGameArt ont été reconstruites d’après le
-  [code source publié](https://github.com/OpenGameArt) du site. Elle n’a pas encore été testée avec les vrais sites.
+  [code source publié](https://github.com/OpenGameArt) du site. Avec les vrais sites, seuls les
+  téléchargements depuis Freesound ont été confirmés sur un téléphone jusqu’ici.
 - Google Play Protect a mis en garde contre la première version de cette appli. Depuis la version 2.0, elle ne lit plus aucune
   donnée de session, ce qui en était peut-être la cause. L’affichage d’un avertissement dépend de Google.
 - Android limite ce type de travail en arrière-plan à six heures par jour. Relancez ensuite.
@@ -122,7 +126,7 @@ BigSoundBank* dans le menu. L’appli range alors les fichiers de la même faço
 
 Pas de serveur, pas de statistiques, pas de publicité. L’appli ne communique qu’avec les trois sites. La
 session reste dans le navigateur intégré, l’appli ne la lit pas. La sauvegarde Android est désactivée.
-Le journal ne contient ni mots de passe, ni cookies, ni jetons, mais les noms et adresses des sons.
+Les erreurs sont toujours consignées, avec les dernières étapes qui les précèdent. Le journal ne contient ni mots de passe, ni cookies, ni jetons, mais les noms et adresses des sons.
 
 ## Compilation
 

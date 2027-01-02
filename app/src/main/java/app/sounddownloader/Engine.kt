@@ -19,6 +19,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -51,6 +54,9 @@ data class RunState(
     val total: Int = 0,
     val waitSeconds: Long = 0,
     val outcome: Outcome = Outcome.NONE,
+    /** Sounds that have to wait because a site allows no more downloads today, and until when. */
+    val limited: Int = 0,
+    val limitedUntil: Long = 0,
     /** Address of a ZIP file that has just been made and is to be shared. */
     val zipUri: String? = null,
 )
@@ -145,7 +151,9 @@ class Engine(
         store.updateAll { if (it.status == Status.RUNNING) it.copy(status = Status.WAITING) else it }
         tick()
         meter = null
-        log.i(R.string.log_run_end, outcome, state.value.done, state.value.failed)
+        val smooth = outcome in setOf(Outcome.FINISHED, Outcome.STOPPED) && state.value.failed == 0 && state.value.limited == 0
+        if (smooth) log.i(R.string.log_run_end, outcome, state.value.done, state.value.failed)
+        else log.problem(R.string.log_run_end, outcome, state.value.done, state.value.failed)
         state.update { it.copy(running = false, phase = Phase.IDLE, outcome = outcome, waitSeconds = 0, title = "") }
     }
 
@@ -161,7 +169,7 @@ class Engine(
 
     private suspend fun downloadAll() {
         val todo = store.items.filter { it.selected && it.status != Status.DONE }
-        store.updateAll { if (it.selected && it.status == Status.FAILED) it.copy(status = Status.WAITING, problem = Problem.NONE) else it }
+        store.updateAll { if (it.selected && (it.status == Status.FAILED || it.problem == Problem.LIMIT)) it.copy(status = Status.WAITING, problem = Problem.NONE) else it }
         val freesoundItems = todo.filter { it.site == Site.FREESOUND }
         val gameArtItems = todo.filter { it.site == Site.OPENGAMEART }
         val bankItems = todo.filter { it.site == Site.BIGSOUNDBANK }
@@ -174,7 +182,7 @@ class Engine(
 
         val needed = todo.sumOf { it.sizeBytes }
         if (context.cacheDir.usableSpace in 1 until needed + SPARE_BYTES) {
-            log.i(R.string.log_space, needed / 1_000_000, context.cacheDir.usableSpace / 1_000_000)
+            log.problem(R.string.log_space, needed / 1_000_000, context.cacheDir.usableSpace / 1_000_000)
             throw RunOver(Outcome.STORAGE)
         }
 
@@ -194,9 +202,18 @@ class Engine(
         try {
             work()
         } catch (e: SiteDown) {
-            log.i(R.string.log_site_down, items.first().site.label, e.problem)
             val keys = items.mapTo(HashSet()) { it.key }
-            store.items.filter { it.key in keys && it.status in setOf(Status.WAITING, Status.RUNNING) }.forEach { fail(it, e.problem) }
+            val left = store.items.filter { it.key in keys && it.status in setOf(Status.WAITING, Status.RUNNING) }
+            if (e.problem == Problem.LIMIT) {
+                // Nothing has failed: these sounds stay in the list for the next day.
+                val until = Freesound.nextDay(clock())
+                left.forEach { item -> store.update(item.key) { it.copy(status = Status.WAITING, problem = Problem.LIMIT) } }
+                state.update { it.copy(limited = left.size, limitedUntil = until) }
+                log.problem(R.string.log_limit, items.first().site.label, left.size, SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date(until)))
+            } else {
+                log.problem(R.string.log_site_down, items.first().site.label, e.problem)
+                left.forEach { fail(it, e.problem) }
+            }
         }
     }
 
@@ -259,7 +276,8 @@ class Engine(
 
     /** Decides what a failure means for the run: only this sound, the whole site, or everything. */
     private fun handle(item: SoundItem, e: SiteException, inARow: Int) {
-        log.i(R.string.log_item_failed, item.title, e.problem, e.detail)
+        if (e.problem == Problem.LIMIT) throw SiteDown(e.problem)
+        log.problem(R.string.log_item_failed, item.title, e.problem, e.detail)
         when (e.problem) {
             Problem.LOGIN, Problem.CHECK, Problem.BUSY -> throw SiteDown(e.problem)
             Problem.NETWORK -> throw RunOver(Outcome.NETWORK)
@@ -299,7 +317,7 @@ class Engine(
                     marked++
                 } catch (e: SiteException) {
                     if (e.problem != Problem.GONE && e.problem != Problem.LAYOUT) throw e
-                    log.i(R.string.log_item_failed, item.title, e.problem, e.detail)
+                    log.problem(R.string.log_item_failed, item.title, e.problem, e.detail)
                     fail(item, e.problem)
                 }
             }
@@ -310,7 +328,7 @@ class Engine(
     }
 
     private fun bankFailure(e: SiteException): Exception {
-        log.i(R.string.log_item_failed, Site.BIGSOUNDBANK.label, e.problem, e.detail)
+        log.problem(R.string.log_item_failed, Site.BIGSOUNDBANK.label, e.problem, e.detail)
         return when (e.problem) {
             Problem.NETWORK -> RunOver(Outcome.NETWORK)
             Problem.STORAGE -> RunOver(Outcome.STORAGE)
@@ -367,7 +385,7 @@ class Engine(
                 store.update(item.key) { it.copy(heart = "", heartByApp = false) }
                 removed++
             } catch (e: SiteException) {
-                log.i(R.string.log_heart_stays, item.title, e.problem)
+                log.problem(R.string.log_heart_stays, item.title, e.problem)
                 if (e.problem != Problem.GONE) break
             }
         }
@@ -473,7 +491,7 @@ class Engine(
             try {
                 storage.write(listOf(cleanName(list)), CREDITS) { it.write(creditsText(items).toByteArray()) }
             } catch (e: SiteException) {
-                log.i(R.string.log_item_failed, CREDITS, e.problem, e.detail)
+                log.problem(R.string.log_item_failed, CREDITS, e.problem, e.detail)
             }
         }
     }
@@ -504,7 +522,7 @@ class Engine(
                                     storage.open(file.uri)
                                 } catch (e: Exception) {
                                     // Moved or deleted by the user since the download.
-                                    log.i(R.string.log_zip_missing, file.name)
+                                    log.problem(R.string.log_zip_missing, file.name)
                                     missing = true
                                     continue
                                 }

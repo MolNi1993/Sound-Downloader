@@ -46,6 +46,29 @@ class SmallTests {
     }
 
     @Test
+    fun failuresAreLoggedEvenWhileTheLogIsOff() {
+        val settings = Settings(context)
+        var now = settings.firstStart + 48 * 3_600_000L
+        val log = DebugLog(context, settings) { now }
+        log.startSession()
+        now += 10 * 60_000
+        assertFalse(log.isActive())
+        repeat(50) { log.i(R.string.log_heart_added, "mark$it.") }
+        assertFalse("nothing is written as long as all is well", "mark" in log.files().first().readText())
+        log.problem(R.string.log_item_failed, "Sound", Problem.LAYOUT, "details")
+        log.i(R.string.log_heart_added, "later.")
+        log.problem(R.string.log_item_failed, "Other", Problem.SERVER, "more")
+        val lines = log.files().single().readText().lines()
+        assertEquals("the last steps lead to the failure", listOf("mark20.", "mark49."), lines.filter { "mark" in it }.let { l -> listOf(l.first(), l.last()).map { it.substringAfterLast(' ') } })
+        assertEquals(30, lines.count { "mark" in it })
+        assertTrue(lines.indexOfFirst { "mark49" in it } < lines.indexOfFirst { "[LAYOUT] (details)" in it })
+        assertEquals(1, lines.count { "later." in it })
+        log.startSession()
+        log.problem(R.string.log_error)
+        assertFalse("a new use starts with an empty file", "later." in log.files().first { "mark" !in it.readText() }.readText())
+    }
+
+    @Test
     fun everyUseHasItsOwnLogFile() {
         val settings = Settings(context)
         var now = settings.firstStart

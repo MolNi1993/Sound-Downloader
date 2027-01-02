@@ -114,7 +114,7 @@
     <string name="log_minutes_text">1 bis %1$d. Gilt, sobald die ersten 24 Stunden nach der Installation vorbei sind.</string>
     <string name="log_state_on">Das Protokoll läuft.</string>
     <string name="log_state_until">Das Protokoll läuft bis %1$s.</string>
-    <string name="log_state_off">Das Protokoll ist gerade aus.</string>
+    <string name="log_state_off">Das Protokoll ist gerade aus. Fehler werden trotzdem festgehalten.</string>
     <string name="log_open">Protokolle anzeigen</string>
     <string name="log_open_text">Lesen, teilen oder als .txt speichern</string>
     <string name="log_empty">Noch keine Protokolle.</string>
@@ -163,4 +163,8 @@
     <string name="account_not_needed">Kein Konto nötig</string>
     <string name="check_hint">Wenn die Website eine Bestätigung verlangt, bestätige sie hier. Tippe dann auf „Fertig“ und starte den Download erneut.</string>
     <string name="credits_notice">Hinweis des Urhebers:</string>
+    <string name="problem_limit">Wartet: Tageslimit der Website ist erreicht</string>
+    <string name="outcome_limit">Heruntergeladen: %1$d, noch offen: %2$d. Freesound erlaubt pro Tag nur eine bestimmte Zahl von Downloads, und für heute ist sie erreicht. Weiter geht es ab %3$s; die offenen Klänge bleiben in der Liste.</string>
+    <string name="log_limit">Tageslimit von %1$s erreicht. Noch offen: %2$d, neuer Tag ab %3$s</string>
+    <string name="log_gap">(Das Protokoll war zwischendurch aus. Letzte Schritte vor dem nächsten Eintrag:)</string>
 </resources>

@@ -54,8 +54,11 @@ class Freesound(private val web: Web, private val base: String = Site.FREESOUND.
 
     fun parse(body: String, pageUrl: String, id: String): SoundPage {
         val doc = Jsoup.parse(body, pageUrl)
-        val button = doc.select("a[href*=/sounds/$id/download/]").firstOrNull()
-            ?: throw SiteException(Problem.LAYOUT, "no download link")
+        val button = doc.select("a[href*=/sounds/$id/download/]").firstOrNull() ?: throw SiteException(
+            // Once the daily limit is reached, the button no longer leads to the file but to a note about the limit.
+            if (limitNote.containsMatchIn(body)) Problem.LIMIT else Problem.LAYOUT,
+            "no download link: ${Answers.pageSummary(pageUrl, body)}",
+        )
         val url = button.absUrl("href")
         val license = doc.selectFirst("a[href*=creativecommons.org]")
         val size = doc.getElementsMatchingOwnText("""^[\d.,]+\s*[KMG]?B$""").firstOrNull()?.text().orEmpty()
@@ -68,8 +71,22 @@ class Freesound(private val web: Web, private val base: String = Site.FREESOUND.
     }
 
     override suspend fun download(file: SoundFile, item: SoundItem, target: File, onProgress: (Long, Long?) -> Unit): Downloaded =
-        web.download(file.url, target, referer = address(item), onProgress = onProgress) { answer ->
-            // Without a session Freesound answers with its sign-in page.
-            throw SiteException(if ("/login" in answer.path) Problem.LOGIN else Problem.LAYOUT, answer.path)
+        try {
+            web.download(file.url, target, referer = address(item), onProgress = onProgress) { answer ->
+                // Without a session Freesound answers with its sign-in page.
+                throw SiteException(if ("/login" in answer.path) Problem.LOGIN else Problem.LAYOUT, answer.path)
+            }
+        } catch (e: SiteException) {
+            // The same code means "too fast" and "enough for today"; the page of the sound tells which one it is.
+            if (e.problem == Problem.BUSY) open(item)
+            throw e
         }
+
+    companion object {
+        private val limitNote = Regex("download[-_ ]?limit", RegexOption.IGNORE_CASE)
+        private const val DAY_MS = 24 * 60 * 60 * 1000L
+
+        /** Freesound counts downloads per day in UTC (utils/download_limit.py in its source code). */
+        fun nextDay(now: Long): Long = (now / DAY_MS + 1) * DAY_MS
+    }
 }
